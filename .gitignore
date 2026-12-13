@@ -424,3 +424,6 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+ 
+# Yerel ayarlar (gercek baglanti bilgileri) 
+appsettings.local.json 
