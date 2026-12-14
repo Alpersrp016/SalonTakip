@@ -48,3 +48,33 @@ catch (ArgumentOutOfRangeException) { Console.WriteLine("11) Reddedildi: negatif
 
 try { new SeansPaketi("Hatali", 500m, 0); Console.WriteLine("12) HATA: 0 seans kabul edildi"); }
 catch (ArgumentOutOfRangeException) { Console.WriteLine("12) Reddedildi: 0 seans"); }
+
+Console.WriteLine("--- Uyelik denemeleri ---");
+
+var uyeA = new Uye("Veli", "Kaya", "05551112233");
+var aylikP = new AylikPaket("1 Aylik", 1000m, 30);
+var seansP = new SeansPaketi("3 Seans", 300m, 3);
+var bas = new DateTime(2026, 12, 1);
+
+var uyelikAylik = new Uyelik(uyeA, aylikP, bas);
+Console.WriteLine($"13) Aylik bitis: {uyelikAylik.BitisTarihi:dd.MM.yyyy}");
+Console.WriteLine($"14) Aylik giris (gun 10): {uyelikAylik.GirisYapabilirMi(new DateTime(2026, 12, 10))}");
+Console.WriteLine($"15) Aylik giris (suresi bitmis): {uyelikAylik.GirisYapabilirMi(new DateTime(2027, 1, 15))}");
+
+var uyelikSeans = new Uyelik(uyeA, seansP, bas);
+var gun = new DateTime(2026, 12, 5);
+uyelikSeans.SeansKullan(gun);
+uyelikSeans.SeansKullan(gun);
+uyelikSeans.SeansKullan(gun);
+Console.WriteLine($"16) Seans kullanilan: {uyelikSeans.KullanilanSeans}");
+Console.WriteLine($"17) Seans bitince giris: {uyelikSeans.GirisYapabilirMi(gun)}");
+Console.WriteLine($"18) Hak yokken SeansKullan: {uyelikSeans.SeansKullan(gun)}");
+
+uyelikAylik.IptalEt();
+Console.WriteLine($"19) Iptal sonrasi giris: {uyelikAylik.GirisYapabilirMi(new DateTime(2026, 12, 10))}");
+
+try { new Uyelik(null!, aylikP, bas); Console.WriteLine("20) HATA: null uye kabul edildi"); }
+catch (ArgumentNullException) { Console.WriteLine("20) Reddedildi: null uye"); }
+
+try { new Uyelik(uyeA, null!, bas); Console.WriteLine("21) HATA: null paket kabul edildi"); }
+catch (ArgumentNullException) { Console.WriteLine("21) Reddedildi: null paket"); }
