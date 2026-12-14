@@ -95,3 +95,8 @@ catch (ArgumentOutOfRangeException) { Console.WriteLine("27) Reddedildi: sifir t
 
 try { new Taksit(3, -50m, vade); Console.WriteLine("28) HATA: negatif tutar kabul edildi"); }
 catch (ArgumentOutOfRangeException) { Console.WriteLine("28) Reddedildi: negatif tutar"); }
+Console.WriteLine("--- GirisKaydi denemeleri ---");
+var giris = new GirisKaydi(uyelikAylik, new DateTime(2026, 12, 10, 18, 30, 0));
+Console.WriteLine($"29) Giris kaydi: {giris.Uyelik.Uye.AdSoyad} {giris.GirisZamani:dd.MM.yyyy HH:mm}");
+try { new GirisKaydi(null!, DateTime.Now); Console.WriteLine("30) HATA: null uyelik kabul edildi"); }
+catch (ArgumentNullException) { Console.WriteLine("30) Reddedildi: null uyelik"); }
