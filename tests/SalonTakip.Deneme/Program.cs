@@ -100,3 +100,16 @@ var giris = new GirisKaydi(uyelikAylik, new DateTime(2026, 12, 10, 18, 30, 0));
 Console.WriteLine($"29) Giris kaydi: {giris.Uyelik.Uye.AdSoyad} {giris.GirisZamani:dd.MM.yyyy HH:mm}");
 try { new GirisKaydi(null!, DateTime.Now); Console.WriteLine("30) HATA: null uyelik kabul edildi"); }
 catch (ArgumentNullException) { Console.WriteLine("30) Reddedildi: null uyelik"); }
+Console.WriteLine("--- Indirim denemeleri ---");
+IIndirimStratejisi[] stratejiler = { new IndirimsizFiyat(), new DuzenliMusteriIndirimi(10m) };
+int sira = 31;
+foreach (IIndirimStratejisi s in stratejiler)
+{
+    Console.WriteLine($"{sira++}) {s.GetType().Name}: {s.IndirimliFiyat(1000m)}");
+}
+
+try { new DuzenliMusteriIndirimi(-5m); Console.WriteLine("33) HATA: negatif oran kabul edildi"); }
+catch (ArgumentOutOfRangeException) { Console.WriteLine("33) Reddedildi: negatif oran"); }
+
+try { new DuzenliMusteriIndirimi(101m); Console.WriteLine("34) HATA: 101 oran kabul edildi"); }
+catch (ArgumentOutOfRangeException) { Console.WriteLine("34) Reddedildi: 101 oran"); }
