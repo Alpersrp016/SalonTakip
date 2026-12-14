@@ -78,3 +78,20 @@ catch (ArgumentNullException) { Console.WriteLine("20) Reddedildi: null uye"); }
 
 try { new Uyelik(uyeA, null!, bas); Console.WriteLine("21) HATA: null paket kabul edildi"); }
 catch (ArgumentNullException) { Console.WriteLine("21) Reddedildi: null paket"); }
+Console.WriteLine("--- Taksit denemeleri ---");
+
+var vade = new DateTime(2026, 12, 20);
+var taksit = new Taksit(1, 500m, vade);
+
+Console.WriteLine($"22) Vade gunu gecikme: {taksit.GeciktiMi(new DateTime(2026, 12, 20))}");
+Console.WriteLine($"23) Vadeden sonraki gun gecikme: {taksit.GeciktiMi(new DateTime(2026, 12, 21))}");
+
+Console.WriteLine($"24) Ilk odeme: {taksit.Ode(new DateTime(2026, 12, 22))}");
+Console.WriteLine($"25) Odenmis taksit gecikme: {taksit.GeciktiMi(new DateTime(2027, 1, 30))}");
+Console.WriteLine($"26) Ikinci odeme: {taksit.Ode(new DateTime(2026, 12, 23))}");
+
+try { new Taksit(2, 0m, vade); Console.WriteLine("27) HATA: sifir tutar kabul edildi"); }
+catch (ArgumentOutOfRangeException) { Console.WriteLine("27) Reddedildi: sifir tutar"); }
+
+try { new Taksit(3, -50m, vade); Console.WriteLine("28) HATA: negatif tutar kabul edildi"); }
+catch (ArgumentOutOfRangeException) { Console.WriteLine("28) Reddedildi: negatif tutar"); }
