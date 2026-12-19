@@ -2,6 +2,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\SalonTakip.Entities\SalonTakip.Entities.csproj" />
+    <ProjectReference Include="..\..\src\SalonTakip.BLL\SalonTakip.BLL.csproj" />
+    <ProjectReference Include="..\..\src\SalonTakip.DAL\SalonTakip.DAL.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
