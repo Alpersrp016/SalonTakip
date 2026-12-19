@@ -143,3 +143,45 @@ Console.WriteLine($"41) Red sonrasi kayit sayisi: {depoS.Listele().Count}");
 
 try { servisS.UyelikSat(null!, aylikS, bugunS); Console.WriteLine("42) HATA: null uye kabul edildi"); }
 catch (ArgumentNullException) { Console.WriteLine("42) Reddedildi: null uye"); }
+Console.WriteLine("--- OdemeServisi denemeleri ---");
+var uyelikDepoO = new BellekUyelikDeposu();
+var taksitDepoO = new BellekTaksitDeposu();
+var uyelikServO = new UyelikServisi(uyelikDepoO);
+var odemeServO = new OdemeServisi(uyelikDepoO, taksitDepoO);
+var uyeO = new Uye("Selin", "Ak", "05556667788");
+var aylikO = new AylikPaket("1 Aylik", 1000m, 30);
+var bugunO = new DateTime(2026, 12, 10);
+
+var uyelikO = uyelikServO.UyelikSat(uyeO, aylikO, bugunO);
+var planO = odemeServO.PlanOlustur(uyelikO, 3, bugunO);
+Console.WriteLine($"43) Plan: {planO.Count} taksit: {planO[0].Tutar:F2} / {planO[1].Tutar:F2} / {planO[2].Tutar:F2}");
+Console.WriteLine($"44) Baslangic kalan borc: {odemeServO.KalanBorc(uyelikO):F2}");
+
+odemeServO.Ode(uyelikO, 1, planO[0].Tutar, bugunO);
+Console.WriteLine($"45) 1. taksit odendi, kalan borc: {odemeServO.KalanBorc(uyelikO):F2}");
+
+try { odemeServO.Ode(uyelikO, 1, planO[0].Tutar, bugunO); Console.WriteLine("46) HATA: odenmis taksit tekrar odendi"); }
+catch (InvalidOperationException) { Console.WriteLine("46) Odenmis taksit tekrar odeme: Reddedildi"); }
+
+try { odemeServO.Ode(uyelikO, 2, 700m, bugunO); Console.WriteLine("47) HATA: fazla odeme kabul edildi"); }
+catch (InvalidOperationException) { Console.WriteLine("47) Kalan borctan fazla odeme: Reddedildi"); }
+
+try { odemeServO.Ode(uyelikO, 2, 100m, bugunO); Console.WriteLine("48) HATA: eksik tutar kabul edildi"); }
+catch (InvalidOperationException) { Console.WriteLine("48) Eksik tutarli odeme: Reddedildi"); }
+
+Console.WriteLine($"49) Red sonrasi kalan borc: {odemeServO.KalanBorc(uyelikO):F2}");
+
+try { odemeServO.PlanOlustur(uyelikO, 2, bugunO); Console.WriteLine("50) HATA: ikinci plan kabul edildi"); }
+catch (InvalidOperationException) { Console.WriteLine("50) Ikinci odeme plani: Reddedildi"); }
+
+var gecikmisO = odemeServO.GecikmisTaksitler(new DateTime(2027, 1, 11));
+Console.WriteLine($"51) 11.01.2027 gecikmis taksit: {gecikmisO.Count}, no: {gecikmisO[0].TaksitNo}");
+
+var uyeD = new Uye("Duzenli", "Musteri", "05559998877");
+var u1 = uyelikServO.UyelikSat(uyeD, aylikO, bugunO); u1.IptalEt();
+var u2 = uyelikServO.UyelikSat(uyeD, aylikO, bugunO); u2.IptalEt();
+var u3 = uyelikServO.UyelikSat(uyeD, aylikO, bugunO);
+Console.WriteLine($"52) 1 uyelik: {odemeServO.IndirimSec(uyeO).GetType().Name}");
+Console.WriteLine($"53) 3 uyelik: {odemeServO.IndirimSec(uyeD).GetType().Name}");
+var planD = odemeServO.PlanOlustur(u3, 1, bugunO);
+Console.WriteLine($"54) Indirimli tek taksit: {planD[0].Tutar:F2}");
