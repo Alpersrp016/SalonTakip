@@ -185,3 +185,50 @@ Console.WriteLine($"52) 1 uyelik: {odemeServO.IndirimSec(uyeO).GetType().Name}")
 Console.WriteLine($"53) 3 uyelik: {odemeServO.IndirimSec(uyeD).GetType().Name}");
 var planD = odemeServO.PlanOlustur(u3, 1, bugunO);
 Console.WriteLine($"54) Indirimli tek taksit: {planD[0].Tutar:F2}");
+Console.WriteLine("--- GirisServisi denemeleri ---");
+var uyelikDepoG = new BellekUyelikDeposu();
+var girisDepoG = new BellekGirisKaydiDeposu();
+var uyelikServG = new UyelikServisi(uyelikDepoG);
+var girisServG = new GirisServisi(uyelikDepoG, girisDepoG);
+var aylikG = new AylikPaket("1 Aylik", 1000m, 30);
+var seansG = new SeansPaketi("2 Seans", 200m, 2);
+var bugunG = new DateTime(2026, 12, 10);
+
+var uyeG1 = new Uye("Can", "Er", "05551110001");
+var uyeG2 = new Uye("Deniz", "Su", "05551110002");
+var uyeG3 = new Uye("Ece", "Yol", "05551110003");
+uyelikServG.UyelikSat(uyeG1, aylikG, bugunG);
+uyelikServG.UyelikSat(uyeG2, seansG, bugunG);
+
+var gG1 = girisServG.GirisYap(uyeG1, new DateTime(2026, 12, 11, 18, 0, 0));
+Console.WriteLine($"55) Aylik uye girisi: {gG1.GirisZamani:dd.MM.yyyy HH:mm}");
+
+girisServG.GirisYap(uyeG2, new DateTime(2026, 12, 11, 19, 0, 0));
+Console.WriteLine("56) Seans uye 1. giris: Basarili");
+girisServG.GirisYap(uyeG2, new DateTime(2026, 12, 11, 19, 30, 0));
+Console.WriteLine("57) Seans uye 2. giris: Basarili");
+
+try { girisServG.GirisYap(uyeG2, new DateTime(2026, 12, 11, 20, 0, 0)); Console.WriteLine("58) HATA: seans bitti ama giris yapildi"); }
+catch (InvalidOperationException) { Console.WriteLine("58) Seans bitince 3. giris: Reddedildi"); }
+Console.WriteLine($"59) Giris kayit sayisi: {girisDepoG.Listele().Count}");
+
+try { girisServG.GirisYap(uyeG3, new DateTime(2026, 12, 11, 20, 0, 0)); Console.WriteLine("60) HATA: uyeligi olmayan girdi"); }
+catch (InvalidOperationException) { Console.WriteLine("60) Uyeligi olmayan uye: Reddedildi"); }
+Console.WriteLine($"61) Giris kayit sayisi: {girisDepoG.Listele().Count}");
+
+try { girisServG.GirisYap(uyeG1, new DateTime(2027, 2, 1, 18, 0, 0)); Console.WriteLine("62) HATA: suresi bitmis uyelik girdi"); }
+catch (InvalidOperationException) { Console.WriteLine("62) Suresi bitmis uyelik girisi: Reddedildi"); }
+Console.WriteLine($"63) Giris kayit sayisi: {girisDepoG.Listele().Count}");
+
+var yaklasanG = girisServG.YaklasanUyelikler(new DateTime(2027, 1, 5));
+Console.WriteLine($"64) Yaklasan (05.01.2027): {yaklasanG.Count}, {yaklasanG[0].Uye.AdSoyad}, bitis {yaklasanG[0].BitisTarihi:dd.MM.yyyy}");
+Console.WriteLine($"65) Yaklasan (20.12.2026): {girisServG.YaklasanUyelikler(new DateTime(2026, 12, 20)).Count}");
+
+Console.WriteLine($"66) 11.12.2026 giris sayisi: {girisServG.GunlukGirisler(new DateTime(2026, 12, 11)).Count}, 12.12.2026: {girisServG.GunlukGirisler(new DateTime(2026, 12, 12)).Count}");
+
+var uyeG5 = new Uye("Pasif", "Giris", "05551110005");
+uyelikServG.UyelikSat(uyeG5, aylikG, bugunG);
+uyeG5.PasifeAl();
+try { girisServG.GirisYap(uyeG5, new DateTime(2026, 12, 11, 21, 0, 0)); Console.WriteLine("67) HATA: pasif uye girdi"); }
+catch (InvalidOperationException) { Console.WriteLine("67) Pasif uye girisi: Reddedildi"); }
+Console.WriteLine($"68) Giris kayit sayisi: {girisDepoG.Listele().Count}");
