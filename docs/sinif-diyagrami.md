@@ -21,8 +21,8 @@ classDiagram
         +decimal Fiyat
         +bool Aktif
         +PasifeAl() void
-        +BitisTarihiHesapla(DateTime baslangic)\* DateTime?
-        +GirisHakkiVarMi(DateTime baslangic, DateTime bugun, int kullanilanSeans)\* bool
+        +BitisTarihiHesapla(DateTime baslangic)* DateTime?
+        +GirisHakkiVarMi(DateTime baslangic, DateTime bugun, int kullanilanSeans)* bool
     }
     class AylikPaket {
         +int SureGun
@@ -118,9 +118,9 @@ classDiagram
     ITaksitDeposu <|.. BellekTaksitDeposu
     IGirisKaydiDeposu <|.. BellekGirisKaydiDeposu
 
-    Uyelik "\*" --> "1" Uye
-    Uyelik "\*" --> "1" Paket
-    GirisKaydi "\*" --> "1" Uyelik
+    Uyelik "*" --> "1" Uye
+    Uyelik "*" --> "1" Paket
+    GirisKaydi "*" --> "1" Uyelik
 
     UyelikServisi ..> IUyelikDeposu
     OdemeServisi ..> IUyelikDeposu
@@ -129,3 +129,20 @@ classDiagram
     GirisServisi ..> IUyelikDeposu
     GirisServisi ..> IGirisKaydiDeposu
 ```
+
+## UML üyesi ↔ C# üyesi eşleşmesi
+
+Kural: UML'deki ad, tür ve dönüş tipi koddakiyle aynıysa **KABUL**. Farklıysa **RED**, diyagram ya da kod düzeltilir.
+
+| UML üyesi | C# üyesi | Dosya | Sonuç |
+|---|---|---|---|
+| `+Ode(DateTime tarih) bool` | `public bool Ode(DateTime tarih)` | Taksit.cs | KABUL |
+| `+DateTime BaslangicTarihi` | `public DateTime BaslangicTarihi { get; }` | Uyelik.cs | KABUL |
+| `+PasifeAl() void` | `public void PasifeAl()` | Paket.cs | KABUL |
+| `+UyelikSat(Uye, Paket, DateTime) Uyelik` | `public Uyelik UyelikSat(Uye uye, Paket paket, DateTime bugun)` | UyelikServisi.cs | KABUL |
+| `+IndirimliFiyat(decimal) decimal` | `public decimal IndirimliFiyat(decimal fiyat)` | DuzenliMusteriIndirimi.cs | KABUL |
+| `+SeansKullan(DateTime bugun) void` (ilk taslak) | `public bool SeansKullan(DateTime bugun)` | Uyelik.cs | **RED**: dönüş tipi uyuşmuyor, diyagram `bool` olarak düzeltildi |
+| `+DateTime Baslangic` (ilk taslak) | `public DateTime BaslangicTarihi { get; }` | Uyelik.cs | **RED**: üye adı uyuşmuyor, diyagram düzeltildi |
+| `Taksit` içinde `OdendiMi`, `OdemeTarihi` yok (ilk taslak) | `public bool OdendiMi { get; private set; }` | Taksit.cs | **RED**: eksik üye, diyagrama eklendi |
+
+Kapsülleme notu: `Id`, `Aktif`, `KullanilanSeans`, `Iptal`, `OdendiMi` gibi alanlar kodda `private set` ile korunur. Değerleri yalnızca sınıfın kendi metotları (`PasifeAl`, `SeansKullan`, `IptalEt`, `Ode`) değiştirir.
