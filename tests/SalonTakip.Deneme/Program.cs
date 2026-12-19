@@ -1,4 +1,6 @@
 ﻿using SalonTakip.Entities;
+using SalonTakip.BLL;
+using SalonTakip.DAL;
 
 // Senaryo 1: gecerli bilgilerle uye olusur
 var uye = new Uye("Ali", "Yilmaz", "05550000000");
@@ -113,3 +115,31 @@ catch (ArgumentOutOfRangeException) { Console.WriteLine("33) Reddedildi: negatif
 
 try { new DuzenliMusteriIndirimi(101m); Console.WriteLine("34) HATA: 101 oran kabul edildi"); }
 catch (ArgumentOutOfRangeException) { Console.WriteLine("34) Reddedildi: 101 oran"); }
+Console.WriteLine("--- UyelikServisi denemeleri ---");
+var depoS = new BellekUyelikDeposu();
+var servisS = new UyelikServisi(depoS);
+var uyeS = new Uye("Mert", "Aydin", "05553334455");
+var aylikS = new AylikPaket("1 Aylik", 1000m, 30);
+var seansS = new SeansPaketi("10 Seans", 700m, 10);
+var bugunS = new DateTime(2026, 12, 10);
+
+var ilkS = servisS.UyelikSat(uyeS, aylikS, bugunS);
+Console.WriteLine($"35) Ilk satis: {ilkS.Paket.Ad}, bitis {ilkS.BitisTarihi:dd.MM.yyyy}");
+
+try { servisS.UyelikSat(uyeS, seansS, bugunS); Console.WriteLine("36) HATA: ikinci aktif uyelik kabul edildi"); }
+catch (InvalidOperationException) { Console.WriteLine("36) Ikinci satis reddedildi: aktif uyelik var"); }
+Console.WriteLine($"37) Kayit sayisi: {depoS.Listele().Count}");
+
+ilkS.IptalEt();
+var ikinciS = servisS.UyelikSat(uyeS, seansS, bugunS);
+Console.WriteLine($"38) Iptal sonrasi satis: {ikinciS.Paket.Ad}");
+Console.WriteLine($"39) Kayit sayisi: {depoS.Listele().Count}");
+
+var pasifUye = new Uye("Pasif", "Kisi", "05550000000");
+pasifUye.PasifeAl();
+try { servisS.UyelikSat(pasifUye, aylikS, bugunS); Console.WriteLine("40) HATA: pasif uye kabul edildi"); }
+catch (InvalidOperationException) { Console.WriteLine("40) Pasif uye satisi: Reddedildi"); }
+Console.WriteLine($"41) Red sonrasi kayit sayisi: {depoS.Listele().Count}");
+
+try { servisS.UyelikSat(null!, aylikS, bugunS); Console.WriteLine("42) HATA: null uye kabul edildi"); }
+catch (ArgumentNullException) { Console.WriteLine("42) Reddedildi: null uye"); }
