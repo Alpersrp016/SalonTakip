@@ -25,6 +25,19 @@ public abstract class Paket
         Aktif = false;
     }
 
+    // Ad ve fiyat sonradan değiştirilebilir. Eski üyeliklerin taksitleri satış anında
+    // yazıldığı için bu değişiklikten etkilenmez.
+    public void Guncelle(string ad, decimal fiyat)
+    {
+        if (string.IsNullOrWhiteSpace(ad))
+            throw new ArgumentException("Paket adı zorunludur.", nameof(ad));
+        if (fiyat <= 0)
+            throw new ArgumentOutOfRangeException(nameof(fiyat), "Fiyat sıfırdan büyük olmalıdır.");
+
+        Ad = ad.Trim();
+        Fiyat = fiyat;
+    }
+
     // Her paket türü bitiş tarihini kendi kuralıyla hesaplar.
     // Süresi olmayan paketlerde null döner.
     public abstract DateTime? BitisTarihiHesapla(DateTime baslangic);
