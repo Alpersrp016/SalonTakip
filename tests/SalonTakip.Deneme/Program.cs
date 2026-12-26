@@ -243,3 +243,58 @@ catch (Exception ex)
 {
     Console.WriteLine($"69) BAGLANTI HATASI: {ex.GetType().Name} - {ex.Message}");
 }
+Console.WriteLine("--- UyeServisi ve PaketServisi denemeleri ---");
+var uyeDepoY = new BellekUyeDeposu();
+var uyeServY = new UyeServisi(uyeDepoY);
+var paketDepoY = new BellekPaketDeposu();
+var paketServY = new PaketServisi(paketDepoY);
+
+var uyeY1 = uyeServY.Ekle("Ali", "Veli", "05559990001");
+Console.WriteLine($"71) Uye eklendi: {uyeY1.AdSoyad}, liste: {uyeServY.Listele().Count}");
+
+try { uyeServY.Ekle("Baska", "Kisi", "05559990001"); Console.WriteLine("72) HATA: ayni telefon kabul edildi"); }
+catch (InvalidOperationException) { Console.WriteLine("72) Ayni telefonla ikinci uye: Reddedildi"); }
+Console.WriteLine($"73) Uye sayisi: {uyeServY.Listele().Count}");
+
+try { uyeServY.Ekle("", "Soyad", "05559990002"); Console.WriteLine("74) HATA: bos ad kabul edildi"); }
+catch (ArgumentException) { Console.WriteLine("74) Bos adli uye: Reddedildi"); }
+Console.WriteLine($"75) Uye sayisi: {uyeServY.Listele().Count}");
+
+uyeServY.Guncelle(uyeY1, "Ali", "Yilmaz", "05559990009");
+Console.WriteLine($"76) Guncel uye: {uyeY1.AdSoyad}, {uyeY1.Telefon}");
+
+var uyeY2 = uyeServY.Ekle("Ayse", "Kaya", "05559990002");
+try { uyeServY.Guncelle(uyeY2, "Ayse", "Kaya", "05559990009"); Console.WriteLine("77) HATA: baska uyenin telefonu alindi"); }
+catch (InvalidOperationException) { Console.WriteLine("77) Baska uyenin telefonuna guncelleme: Reddedildi"); }
+Console.WriteLine($"78) Ayse telefonu: {uyeY2.Telefon}");
+
+uyeServY.PasifeAl(uyeY2);
+Console.WriteLine($"79) Tum uyeler: {uyeServY.Listele().Count}, aktif: {uyeServY.Listele(true).Count}");
+
+uyeServY.Guncelle(uyeY1, "Ali", "Yilmaz", "05559990009");
+Console.WriteLine("80) Kendi telefonuyla guncelleme: Basarili");
+
+var aylikY = paketServY.AylikPaketEkle("Aylik Uyelik", 1000m, 30);
+var seansY = paketServY.SeansPaketiEkle("10 Seans", 1200m, 10);
+Console.WriteLine($"81) Paketler: {paketServY.Listele().Count}, ilk: {aylikY.Ad} {aylikY.Fiyat:F2}, ikinci: {seansY.Ad} {seansY.Fiyat:F2}");
+
+try { paketServY.AylikPaketEkle("aylik uyelik", 900m, 30); Console.WriteLine("82) HATA: ayni adli paket kabul edildi"); }
+catch (InvalidOperationException) { Console.WriteLine("82) Ayni adla ikinci paket: Reddedildi"); }
+
+try { paketServY.SeansPaketiEkle("Bedava", 0m, 5); Console.WriteLine("83) HATA: sifir fiyat kabul edildi"); }
+catch (ArgumentOutOfRangeException) { Console.WriteLine("83) Sifir fiyatli paket: Reddedildi"); }
+Console.WriteLine($"84) Paket sayisi: {paketServY.Listele().Count}");
+
+var uyelikDepoY = new BellekUyelikDeposu();
+var taksitDepoY = new BellekTaksitDeposu();
+var uyelikServY = new UyelikServisi(uyelikDepoY);
+var odemeServY = new OdemeServisi(uyelikDepoY, taksitDepoY);
+var uyelikY = uyelikServY.UyelikSat(uyeY1, aylikY, new DateTime(2026, 12, 20));
+odemeServY.PlanOlustur(uyelikY, 2, new DateTime(2026, 12, 20));
+paketServY.Guncelle(aylikY, "Aylik Uyelik", 1500m);
+Console.WriteLine($"85) Paket yeni fiyat: {aylikY.Fiyat:F2}, eski uyelikte kalan borc: {odemeServY.KalanBorc(uyelikY):F2}");
+
+paketServY.PasifeAl(seansY);
+Console.WriteLine($"86) Tum paketler: {paketServY.Listele().Count}, aktif: {paketServY.Listele(true).Count}");
+try { uyelikServY.UyelikSat(uyeY1, seansY, new DateTime(2026, 12, 21)); Console.WriteLine("87) HATA: pasif paket satildi"); }
+catch (InvalidOperationException) { Console.WriteLine("87) Pasif paket satisi: Reddedildi"); }

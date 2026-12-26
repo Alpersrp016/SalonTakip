@@ -27,5 +27,18 @@ public class Uye
         Aktif = false;
     }
 
+    // Doğrulama yapıcıdakiyle aynıdır, geçersiz değerde hiçbir alan değişmez.
+    public void Guncelle(string ad, string soyad, string telefon)
+    {
+        if (string.IsNullOrWhiteSpace(ad))
+            throw new ArgumentException("Ad zorunludur.", nameof(ad));
+        if (string.IsNullOrWhiteSpace(telefon))
+            throw new ArgumentException("Telefon zorunludur.", nameof(telefon));
+
+        Ad = ad.Trim();
+        Soyad = (soyad ?? string.Empty).Trim();
+        Telefon = telefon.Trim();
+    }
+
     public string AdSoyad => $"{Ad} {Soyad}".Trim();
 }
