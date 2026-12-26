@@ -232,3 +232,14 @@ uyeG5.PasifeAl();
 try { girisServG.GirisYap(uyeG5, new DateTime(2026, 12, 11, 21, 0, 0)); Console.WriteLine("67) HATA: pasif uye girdi"); }
 catch (InvalidOperationException) { Console.WriteLine("67) Pasif uye girisi: Reddedildi"); }
 Console.WriteLine($"68) Giris kayit sayisi: {girisDepoG.Listele().Count}");
+Console.WriteLine("--- MySQL baglanti denemesi ---");
+try
+{
+    var fabrikaM = MySqlBaglantiFabrikasi.AyarDosyasindan();
+    Console.WriteLine($"69) Sunucu surumu: {fabrikaM.SunucuSurumu()}");
+    Console.WriteLine($"70) Secili veritabani: {fabrikaM.AktifVeritabani()}");
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"69) BAGLANTI HATASI: {ex.GetType().Name} - {ex.Message}");
+}
