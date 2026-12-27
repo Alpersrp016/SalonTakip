@@ -1,16 +1,16 @@
+ using SalonTakip.BLL;
+
 namespace SalonTakip.UI;
 
 static class Program
 {
-    /// <summary>
-    ///  The main entry point for the application.
-    /// </summary>
     [STAThread]
     static void Main()
     {
-        // To customize application configuration such as set high DPI settings or default font,
-        // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
-        Application.Run(new Form1());
-    }    
+
+        // Servisler uygulama açılırken bir kez kurulur, formlara parametre olarak verilir.
+        var servisler = new UygulamaServisleri();
+        Application.Run(new AnaForm(servisler));
+    }
 }
