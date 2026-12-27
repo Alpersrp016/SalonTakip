@@ -1,4 +1,4 @@
-using SalonTakip.BLL;
+ using SalonTakip.BLL;
 
 namespace SalonTakip.UI;
 
@@ -19,10 +19,14 @@ public class AnaForm : Form
         var uyelerMenusu = new ToolStripMenuItem("Üyeler");
         uyelerMenusu.Click += (s, e) => UyeleriAc();
 
+        var paketlerMenusu = new ToolStripMenuItem("Paketler");
+        paketlerMenusu.Click += (s, e) => PaketleriAc();
+
         var cikisMenusu = new ToolStripMenuItem("Çıkış");
         cikisMenusu.Click += (s, e) => Close();
 
         menu.Items.Add(uyelerMenusu);
+        menu.Items.Add(paketlerMenusu);
         menu.Items.Add(cikisMenusu);
 
         var karsilama = new Label
@@ -42,6 +46,12 @@ public class AnaForm : Form
     private void UyeleriAc()
     {
         using var form = new UyeForm(_servisler.Uyeler);
+        form.ShowDialog(this);
+    }
+
+    private void PaketleriAc()
+    {
+        using var form = new PaketForm(_servisler.Paketler);
         form.ShowDialog(this);
     }
 }
