@@ -27,6 +27,11 @@ public class Uye
         Aktif = false;
     }
 
+    public void AktifeAl()
+    {
+        Aktif = true;
+    }
+
     // Doğrulama yapıcıdakiyle aynıdır, geçersiz değerde hiçbir alan değişmez.
     public void Guncelle(string ad, string soyad, string telefon)
     {

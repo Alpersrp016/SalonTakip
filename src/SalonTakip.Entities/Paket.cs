@@ -25,6 +25,11 @@ public abstract class Paket
         Aktif = false;
     }
 
+    public void AktifeAl()
+    {
+        Aktif = true;
+    }
+
     // Ad ve fiyat sonradan değiştirilebilir. Eski üyeliklerin taksitleri satış anında
     // yazıldığı için bu değişiklikten etkilenmez.
     public void Guncelle(string ad, decimal fiyat)

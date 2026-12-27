@@ -339,4 +339,38 @@ Console.WriteLine($"93) Uyeligi olmayan uyenin ozeti: {bosOzetZ}");
 servislerZ.Satislar.Sat(uyeZ4, aylikZ, 1, new DateTime(2026, 1, 1)).IptalEt();
 servislerZ.Satislar.Sat(uyeZ4, aylikZ, 1, new DateTime(2026, 2, 1)).IptalEt();
 var ucuncuZ = servislerZ.Satislar.Sat(uyeZ4, aylikZ, 1, bugunZ);
-Console.WriteLine($"94) Ucuncu uyelik (duzenli musteri) borcu: {servislerZ.Odemeler.KalanBorc(ucuncuZ):F2}");
+Console.WriteLine($"94) Ucuncu uyelik (duzenli musteri) borcu: {servislerZ.Odemeler.KalanBorc(ucuncuZ):F2}"); 
+
+
+Console.WriteLine("--- Aktife Al denemeleri ---");
+var servislerAktif = new UygulamaServisleri();
+var paketAktif = servislerAktif.Paketler.SeansPaketiEkle("Ozel Seans", 2000m, 10);
+var uyeAktif1 = servislerAktif.Uyeler.Ekle("Kemal", "Duman", "05550000200");
+var uyeAktif2 = servislerAktif.Uyeler.Ekle("Lale", "Gur", "05550000201");
+var bugunAktif = new DateTime(2026, 12, 27);
+
+var eskiSatisAktif = servislerAktif.Satislar.Sat(uyeAktif1, paketAktif, 1, bugunAktif);
+
+servislerAktif.Paketler.PasifeAl(paketAktif);
+try { servislerAktif.Satislar.Sat(uyeAktif2, paketAktif, 1, bugunAktif); Console.WriteLine("95) HATA: pasif paket satildi"); }
+catch (InvalidOperationException) { Console.WriteLine("95) Pasif paket satisi: Reddedildi"); }
+
+servislerAktif.Paketler.Guncelle(paketAktif, "Ozel Seans", 2500m);
+Console.WriteLine($"96) Pasif paketin fiyati guncellendi: {paketAktif.Fiyat:F2}, aktif mi: {paketAktif.Aktif}");
+
+servislerAktif.Paketler.AktifeAl(paketAktif);
+var yeniSatisAktif = servislerAktif.Satislar.Sat(uyeAktif2, paketAktif, 1, bugunAktif);
+Console.WriteLine($"97) Aktife alindi: {paketAktif.Aktif}, yeni satis borcu: {servislerAktif.Odemeler.KalanBorc(yeniSatisAktif):F2}");
+
+Console.WriteLine($"98) Eski uyelikte kalan borc: {servislerAktif.Odemeler.KalanBorc(eskiSatisAktif):F2}");
+
+servislerAktif.Uyeler.PasifeAl(uyeAktif2);
+bool pasifOldu = !uyeAktif2.Aktif;
+servislerAktif.Uyeler.AktifeAl(uyeAktif2);
+Console.WriteLine($"99) Uye pasife alindi: {pasifOldu}, tekrar aktife alindi: {uyeAktif2.Aktif}");
+
+servislerAktif.Paketler.AktifeAl(paketAktif);
+Console.WriteLine("100) Zaten aktif pakete Aktife Al: " + (paketAktif.Aktif ? "Sorun yok" : "HATA"));
+
+try { servislerAktif.Paketler.AktifeAl(null!); Console.WriteLine("101) HATA: null paket kabul edildi"); }
+catch (ArgumentNullException) { Console.WriteLine("101) Null paket: Reddedildi"); }
