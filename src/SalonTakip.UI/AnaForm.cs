@@ -45,7 +45,7 @@ public class AnaForm : Form
 
     private void UyeleriAc()
     {
-        using var form = new UyeForm(_servisler.Uyeler);
+        using var form = new UyeForm(_servisler);
         form.ShowDialog(this);
     }
 

@@ -298,3 +298,45 @@ paketServY.PasifeAl(seansY);
 Console.WriteLine($"86) Tum paketler: {paketServY.Listele().Count}, aktif: {paketServY.Listele(true).Count}");
 try { uyelikServY.UyelikSat(uyeY1, seansY, new DateTime(2026, 12, 21)); Console.WriteLine("87) HATA: pasif paket satildi"); }
 catch (InvalidOperationException) { Console.WriteLine("87) Pasif paket satisi: Reddedildi"); }
+
+
+
+Console.WriteLine("--- SatisServisi denemeleri ---");
+var servislerZ = new UygulamaServisleri();
+var uyeZ = servislerZ.Uyeler.Ekle("Deniz", "Kara", "05550000100");
+var uyeZ2 = servislerZ.Uyeler.Ekle("Efe", "Ak", "05550000101");
+var uyeZ3 = servislerZ.Uyeler.Ekle("Gul", "Er", "05550000102");
+var uyeZ4 = servislerZ.Uyeler.Ekle("Hakan", "Su", "05550000103");
+var aylikZ = servislerZ.Paketler.AylikPaketEkle("Aylik", 1500m, 30);
+var seansZ = servislerZ.Paketler.SeansPaketiEkle("10 Seans", 1200m, 10);
+var bugunZ = new DateTime(2026, 12, 27);
+
+var satisZ = servislerZ.Satislar.Sat(uyeZ, aylikZ, 3, bugunZ);
+Console.WriteLine($"88) Satis: {satisZ.Paket.Ad}, kalan borc: {servislerZ.Odemeler.KalanBorc(satisZ):F2}");
+
+try { servislerZ.Satislar.Sat(uyeZ, seansZ, 1, bugunZ); Console.WriteLine("89) HATA: ikinci aktif uyelik kabul edildi"); }
+catch (InvalidOperationException) { Console.WriteLine("89) Aktif uyeligi olan uyeye ikinci satis: Reddedildi"); }
+
+try { servislerZ.Satislar.Sat(uyeZ2, aylikZ, 13, bugunZ); Console.WriteLine("90) HATA: 13 taksit kabul edildi"); }
+catch (ArgumentOutOfRangeException)
+{
+    Console.WriteLine($"90) 13 taksit: Reddedildi, uyenin uyelik sayisi: {servislerZ.Uyelikler.UyeninUyelikleri(uyeZ2).Count}");
+}
+
+var ozetZ = servislerZ.Satislar.Ozet(uyeZ, bugunZ.AddDays(10));
+Console.WriteLine($"91) Ozet: {ozetZ!.PaketAdi}, aktif: {ozetZ.Aktif}, kalan gun: {ozetZ.KalanGun}, bitis: {satisZ.BitisTarihi:dd.MM.yyyy}, kalan borc: {ozetZ.KalanBorc:F2}");
+
+var seansliZ = servislerZ.Satislar.Sat(uyeZ3, seansZ, 1, bugunZ);
+seansliZ.SeansKullan(bugunZ);
+seansliZ.SeansKullan(bugunZ);
+var ozetSeansZ = servislerZ.Satislar.Ozet(uyeZ3, bugunZ);
+string gunMetniZ = ozetSeansZ!.KalanGun.HasValue ? "var" : "yok";
+Console.WriteLine($"92) Seans ozeti: kalan seans: {ozetSeansZ.KalanSeans}, kalan gun: {gunMetniZ}");
+
+string bosOzetZ = servislerZ.Satislar.Ozet(uyeZ2, bugunZ) == null ? "yok" : "VAR";
+Console.WriteLine($"93) Uyeligi olmayan uyenin ozeti: {bosOzetZ}");
+
+servislerZ.Satislar.Sat(uyeZ4, aylikZ, 1, new DateTime(2026, 1, 1)).IptalEt();
+servislerZ.Satislar.Sat(uyeZ4, aylikZ, 1, new DateTime(2026, 2, 1)).IptalEt();
+var ucuncuZ = servislerZ.Satislar.Sat(uyeZ4, aylikZ, 1, bugunZ);
+Console.WriteLine($"94) Ucuncu uyelik (duzenli musteri) borcu: {servislerZ.Odemeler.KalanBorc(ucuncuZ):F2}");
