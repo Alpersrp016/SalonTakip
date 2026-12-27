@@ -11,6 +11,7 @@ public class UygulamaServisleri
     public UyelikServisi Uyelikler { get; }
     public OdemeServisi Odemeler { get; }
     public GirisServisi Girisler { get; }
+    public SatisServisi Satislar { get; }
 
     public UygulamaServisleri()
     {
@@ -25,5 +26,6 @@ public class UygulamaServisleri
         Uyelikler = new UyelikServisi(uyelikDeposu);
         Odemeler = new OdemeServisi(uyelikDeposu, taksitDeposu);
         Girisler = new GirisServisi(uyelikDeposu, girisDeposu);
+        Satislar = new SatisServisi(Uyelikler, Odemeler);
     }
 }

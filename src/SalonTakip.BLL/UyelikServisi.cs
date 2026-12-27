@@ -32,4 +32,21 @@ public class UyelikServisi
         _depo.Ekle(uyelik);
         return uyelik;
     }
+
+    public IReadOnlyList<Uyelik> UyeninUyelikleri(Uye uye)
+    {
+        if (uye == null)
+            throw new ArgumentNullException(nameof(uye), "Üye zorunludur.");
+
+        return _depo.UyeninUyelikleri(uye);
+    }
+
+    // Aktif üyelik varsa onu, yoksa en son başlayan üyeliği döndürür. Hiç üyelik yoksa null.
+    public Uyelik? GuncelUyelik(Uye uye, DateTime bugun)
+    {
+        IReadOnlyList<Uyelik> liste = UyeninUyelikleri(uye);
+
+        return liste.FirstOrDefault(u => u.GirisYapabilirMi(bugun))
+               ?? liste.OrderByDescending(u => u.BaslangicTarihi).FirstOrDefault();
+    }
 }

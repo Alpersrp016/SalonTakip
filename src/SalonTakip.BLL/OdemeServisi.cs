@@ -1,4 +1,4 @@
-﻿using SalonTakip.DAL;
+﻿ using SalonTakip.DAL;
 using SalonTakip.Entities;
 
 namespace SalonTakip.BLL;
@@ -30,12 +30,18 @@ public class OdemeServisi
         return new IndirimsizFiyat();
     }
 
+    // Satış sırasında plan hatası üyeliği yarım bırakmasın diye dışarıdan da çağrılır.
+    public void TaksitSayisiniDogrula(int taksitSayisi)
+    {
+        if (taksitSayisi < 1 || taksitSayisi > 12)
+            throw new ArgumentOutOfRangeException(nameof(taksitSayisi), "Taksit sayısı 1 ile 12 arasında olmalıdır.");
+    }
+
     public IReadOnlyList<Taksit> PlanOlustur(Uyelik uyelik, int taksitSayisi, DateTime ilkVade)
     {
         if (uyelik == null)
             throw new ArgumentNullException(nameof(uyelik), "Üyelik zorunludur.");
-        if (taksitSayisi < 1 || taksitSayisi > 12)
-            throw new ArgumentOutOfRangeException(nameof(taksitSayisi), "Taksit sayısı 1 ile 12 arasında olmalıdır.");
+        TaksitSayisiniDogrula(taksitSayisi);
         if (_taksitDeposu.UyeliginTaksitleri(uyelik).Count > 0)
             throw new InvalidOperationException("Bu üyelik için ödeme planı zaten var.");
 
