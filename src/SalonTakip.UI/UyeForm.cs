@@ -1,28 +1,47 @@
-using SalonTakip.BLL;
+ using SalonTakip.BLL;
 using SalonTakip.Entities;
 
 namespace SalonTakip.UI;
 
 public class UyeForm : Form
 {
-    private readonly UyeServisi _servis;
+    private readonly UygulamaServisleri _servisler;
     private List<Uye> _uyeler = new();
 
     private readonly DataGridView _tablo = new();
     private readonly TextBox _txtAd = new();
     private readonly TextBox _txtSoyad = new();
     private readonly TextBox _txtTelefon = new();
+    private readonly ComboBox _cmbPaket = new();
+    private readonly ComboBox _cmbTaksit = new();
     private readonly CheckBox _chkSadeceAktif = new();
 
-    public UyeForm(UyeServisi servis)
+    // Paket seçim kutusunda "Ad - Fiyat" yazması için küçük bir sarmalayıcı.
+    private class PaketSecenegi
     {
-        _servis = servis;
+        public Paket Paket { get; }
+
+        public PaketSecenegi(Paket paket)
+        {
+            Paket = paket;
+        }
+
+        public override string ToString()
+        {
+            return $"{Paket.Ad} - {Paket.Fiyat:N2} TL";
+        }
+    }
+
+    public UyeForm(UygulamaServisleri servisler)
+    {
+        _servisler = servisler;
 
         Text = "Üyeler";
-        Size = new Size(780, 520);
+        Size = new Size(1050, 560);
         StartPosition = FormStartPosition.CenterParent;
 
         ArayuzuKur();
+        PaketleriYukle();
         Listele();
     }
 
@@ -37,26 +56,42 @@ public class UyeForm : Form
         _tablo.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         _tablo.SelectionChanged += (s, e) => SeciliUyeyiKutularaDoldur();
 
-        var ust = new Panel { Dock = DockStyle.Top, Height = 110 };
+        var ust = new Panel { Dock = DockStyle.Top, Height = 115 };
 
         ust.Controls.Add(Etiket("Ad", 15, 10));
         ust.Controls.Add(Etiket("Soyad", 200, 10));
         ust.Controls.Add(Etiket("Telefon", 385, 10));
+        ust.Controls.Add(Etiket("Paket", 570, 10));
+        ust.Controls.Add(Etiket("Taksit", 825, 10));
 
-        Kutu(_txtAd, 15, 32);
-        Kutu(_txtSoyad, 200, 32);
-        Kutu(_txtTelefon, 385, 32);
+        Kutu(_txtAd, 15, 32, 170);
+        Kutu(_txtSoyad, 200, 32, 170);
+        Kutu(_txtTelefon, 385, 32, 170);
         ust.Controls.Add(_txtAd);
         ust.Controls.Add(_txtSoyad);
         ust.Controls.Add(_txtTelefon);
 
-        ust.Controls.Add(Dugme("Ekle", 15, 70, (s, e) => Ekle()));
-        ust.Controls.Add(Dugme("Güncelle", 125, 70, (s, e) => Guncelle()));
-        ust.Controls.Add(Dugme("Pasife Al", 235, 70, (s, e) => PasifeAl()));
-        ust.Controls.Add(Dugme("Temizle", 345, 70, (s, e) => Temizle()));
+        _cmbPaket.Location = new Point(570, 32);
+        _cmbPaket.Width = 240;
+        _cmbPaket.DropDownStyle = ComboBoxStyle.DropDownList;
+        ust.Controls.Add(_cmbPaket);
+
+        _cmbTaksit.Location = new Point(825, 32);
+        _cmbTaksit.Width = 70;
+        _cmbTaksit.DropDownStyle = ComboBoxStyle.DropDownList;
+        for (int i = 1; i <= 12; i++)
+            _cmbTaksit.Items.Add(i);
+        _cmbTaksit.SelectedIndex = 0;
+        ust.Controls.Add(_cmbTaksit);
+
+        ust.Controls.Add(Dugme("Ekle", 15, 75, 100, (s, e) => Ekle()));
+        ust.Controls.Add(Dugme("Güncelle", 125, 75, 100, (s, e) => Guncelle()));
+        ust.Controls.Add(Dugme("Pasife Al", 235, 75, 100, (s, e) => PasifeAl()));
+        ust.Controls.Add(Dugme("Temizle", 345, 75, 100, (s, e) => Temizle()));
+        ust.Controls.Add(Dugme("Üyelik Sat", 455, 75, 120, (s, e) => UyelikSat()));
 
         _chkSadeceAktif.Text = "Sadece aktif üyeler";
-        _chkSadeceAktif.Location = new Point(480, 74);
+        _chkSadeceAktif.Location = new Point(600, 79);
         _chkSadeceAktif.AutoSize = true;
         _chkSadeceAktif.CheckedChanged += (s, e) => Listele();
         ust.Controls.Add(_chkSadeceAktif);
@@ -71,37 +106,75 @@ public class UyeForm : Form
         return new Label { Text = metin, Location = new Point(x, y), AutoSize = true };
     }
 
-    private static void Kutu(TextBox kutu, int x, int y)
+    private static void Kutu(TextBox kutu, int x, int y, int genislik)
     {
         kutu.Location = new Point(x, y);
-        kutu.Width = 170;
+        kutu.Width = genislik;
     }
 
-    private static Button Dugme(string metin, int x, int y, EventHandler tiklama)
+    private static Button Dugme(string metin, int x, int y, int genislik, EventHandler tiklama)
     {
         var dugme = new Button
         {
             Text = metin,
             Location = new Point(x, y),
-            Size = new Size(100, 28)
+            Size = new Size(genislik, 28)
         };
         dugme.Click += tiklama;
         return dugme;
     }
 
+    // Satışa açık (aktif) paketler seçim kutusuna yüklenir.
+    private void PaketleriYukle()
+    {
+        _cmbPaket.Items.Clear();
+        _cmbPaket.Items.Add("(Paket seçilmedi)");
+
+        foreach (Paket paket in _servisler.Paketler.Listele(true))
+            _cmbPaket.Items.Add(new PaketSecenegi(paket));
+
+        _cmbPaket.SelectedIndex = 0;
+    }
+
+    private int SeciliTaksit()
+    {
+        return _cmbTaksit.SelectedItem is int taksit ? taksit : 1;
+    }
+
     private void Listele()
     {
-        _uyeler = _servis.Listele(_chkSadeceAktif.Checked).ToList();
+        _uyeler = _servisler.Uyeler.Listele(_chkSadeceAktif.Checked).ToList();
 
+        // Paket, kalan süre ve borç hesabı BLL'den (Ozet) gelir, ekran yalnızca gösterir.
         _tablo.DataSource = _uyeler
-            .Select(u => new
+            .Select(u =>
             {
-                u.Ad,
-                u.Soyad,
-                u.Telefon,
-                Durum = u.Aktif ? "Aktif" : "Pasif"
+                UyelikOzeti? ozet = _servisler.Satislar.Ozet(u, DateTime.Today);
+                return new
+                {
+                    u.Ad,
+                    u.Soyad,
+                    u.Telefon,
+                    Durum = u.Aktif ? "Aktif" : "Pasif",
+                    Paket = ozet?.PaketAdi ?? "-",
+                    Kalan = KalanMetni(ozet),
+                    Borç = ozet == null ? "-" : ozet.KalanBorc.ToString("N2") + " TL"
+                };
             })
             .ToList();
+    }
+
+    private static string KalanMetni(UyelikOzeti? ozet)
+    {
+        if (ozet == null)
+            return "-";
+        if (!ozet.Aktif)
+            return "Bitti";
+        if (ozet.KalanSeans.HasValue)
+            return ozet.KalanSeans + " seans";
+        if (ozet.KalanGun.HasValue)
+            return ozet.KalanGun + " gün";
+        return "-";
     }
 
     private Uye? SeciliUye()
@@ -127,17 +200,53 @@ public class UyeForm : Form
         _txtTelefon.Text = uye.Telefon;
     }
 
+    // Paket seçilmişse üyeyi kaydeder ve üyeliği de satar, seçilmemişse yalnızca üyeyi kaydeder.
     private void Ekle()
     {
         try
         {
-            _servis.Ekle(_txtAd.Text, _txtSoyad.Text, _txtTelefon.Text);
+            Uye uye = _servisler.Uyeler.Ekle(_txtAd.Text, _txtSoyad.Text, _txtTelefon.Text);
+
+            if (_cmbPaket.SelectedItem is PaketSecenegi secenek)
+                _servisler.Satislar.Sat(uye, secenek.Paket, SeciliTaksit(), DateTime.Today);
+
             Listele();
             Temizle();
         }
         catch (Exception ex)
         {
-             Hata(FormYardimcisi.HataMesaji(ex));
+            Hata(FormYardimcisi.HataMesaji(ex));
+            Listele();
+        }
+    }
+
+    private void UyelikSat()
+    {
+        var uye = SeciliUye();
+        if (uye == null)
+        {
+            Hata("Önce listeden bir üye seçin.");
+            return;
+        }
+
+        if (_cmbPaket.SelectedItem is not PaketSecenegi secenek)
+        {
+            Hata("Önce bir paket seçin.");
+            return;
+        }
+
+        try
+        {
+            _servisler.Satislar.Sat(uye, secenek.Paket, SeciliTaksit(), DateTime.Today);
+            UyelikOzeti? ozet = _servisler.Satislar.Ozet(uye, DateTime.Today);
+            Listele();
+
+            Bilgi($"Üyelik satıldı: {secenek.Paket.Ad}\n" +
+                  $"Ödenecek toplam: {ozet?.KalanBorc:N2} TL ({SeciliTaksit()} taksit)");
+        }
+        catch (Exception ex)
+        {
+            Hata(FormYardimcisi.HataMesaji(ex));
         }
     }
 
@@ -152,12 +261,12 @@ public class UyeForm : Form
 
         try
         {
-            _servis.Guncelle(uye, _txtAd.Text, _txtSoyad.Text, _txtTelefon.Text);
+            _servisler.Uyeler.Guncelle(uye, _txtAd.Text, _txtSoyad.Text, _txtTelefon.Text);
             Listele();
         }
         catch (Exception ex)
         {
-             Hata(FormYardimcisi.HataMesaji(ex));
+            Hata(FormYardimcisi.HataMesaji(ex));
         }
     }
 
@@ -178,12 +287,12 @@ public class UyeForm : Form
 
         try
         {
-            _servis.PasifeAl(uye);
+            _servisler.Uyeler.PasifeAl(uye);
             Listele();
         }
         catch (Exception ex)
         {
-             Hata(FormYardimcisi.HataMesaji(ex));
+            Hata(FormYardimcisi.HataMesaji(ex));
         }
     }
 
@@ -192,6 +301,8 @@ public class UyeForm : Form
         _txtAd.Clear();
         _txtSoyad.Clear();
         _txtTelefon.Clear();
+        _cmbPaket.SelectedIndex = 0;
+        _cmbTaksit.SelectedIndex = 0;
         _tablo.ClearSelection();
         _tablo.CurrentCell = null;
     }
@@ -199,5 +310,10 @@ public class UyeForm : Form
     private static void Hata(string mesaj)
     {
         MessageBox.Show(mesaj, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+    }
+
+    private static void Bilgi(string mesaj)
+    {
+        MessageBox.Show(mesaj, "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 }
