@@ -51,6 +51,15 @@ public class PaketServisi
         _depo.Guncelle(paket);
     }
 
+    public void AktifeAl(Paket paket)
+    {
+        if (paket == null)
+            throw new ArgumentNullException(nameof(paket), "Paket zorunludur.");
+
+        paket.AktifeAl();
+        _depo.Guncelle(paket);
+    }
+
     public IReadOnlyList<Paket> Listele(bool sadeceAktif = false)
     {
         return _depo.Listele().Where(p => !sadeceAktif || p.Aktif).ToList();

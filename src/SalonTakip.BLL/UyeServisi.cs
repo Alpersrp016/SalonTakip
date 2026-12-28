@@ -47,6 +47,15 @@ public class UyeServisi
         _depo.Guncelle(uye);
     }
 
+    public void AktifeAl(Uye uye)
+    {
+        if (uye == null)
+            throw new ArgumentNullException(nameof(uye), "Üye zorunludur.");
+
+        uye.AktifeAl();
+        _depo.Guncelle(uye);
+    }
+
     public IReadOnlyList<Uye> Listele(bool sadeceAktif = false)
     {
         return _depo.Listele().Where(u => !sadeceAktif || u.Aktif).ToList();
