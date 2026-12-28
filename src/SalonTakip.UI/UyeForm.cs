@@ -87,11 +87,12 @@ public class UyeForm : Form
         ust.Controls.Add(Dugme("Ekle", 15, 75, 100, (s, e) => Ekle()));
         ust.Controls.Add(Dugme("Güncelle", 125, 75, 100, (s, e) => Guncelle()));
         ust.Controls.Add(Dugme("Pasife Al", 235, 75, 100, (s, e) => PasifeAl()));
-        ust.Controls.Add(Dugme("Temizle", 345, 75, 100, (s, e) => Temizle()));
-        ust.Controls.Add(Dugme("Üyelik Sat", 455, 75, 120, (s, e) => UyelikSat()));
+        ust.Controls.Add(Dugme("Aktife Al", 345, 75, 100, (s, e) => AktifeAl()));
+        ust.Controls.Add(Dugme("Temizle", 455, 75, 100, (s, e) => Temizle()));
+        ust.Controls.Add(Dugme("Üyelik Sat", 565, 75, 120, (s, e) => UyelikSat()));
 
         _chkSadeceAktif.Text = "Sadece aktif üyeler";
-        _chkSadeceAktif.Location = new Point(600, 79);
+        _chkSadeceAktif.Location = new Point(710, 79);
         _chkSadeceAktif.AutoSize = true;
         _chkSadeceAktif.CheckedChanged += (s, e) => Listele();
         ust.Controls.Add(_chkSadeceAktif);
@@ -295,7 +296,25 @@ public class UyeForm : Form
             Hata(FormYardimcisi.HataMesaji(ex));
         }
     }
+        private void AktifeAl()
+    {
+        var uye = SeciliUye();
+        if (uye == null)
+        {
+            Hata("Önce listeden bir üye seçin.");
+            return;
+        }
 
+        try
+        {
+            _servisler.Uyeler.AktifeAl(uye);
+            Listele();
+        }
+        catch (Exception ex)
+        {
+            Hata(FormYardimcisi.HataMesaji(ex));
+        }
+    }
     private void Temizle()
     {
         _txtAd.Clear();

@@ -57,7 +57,7 @@ public class PaketForm : Form
         _cmbTur.Location = new Point(385, 32);
         _cmbTur.Width = 170;
         _cmbTur.DropDownStyle = ComboBoxStyle.DropDownList;
-        _cmbTur.Items.Add("Aylık");
+        _cmbTur.Items.Add("Süreli");
         _cmbTur.Items.Add("Seanslı");
         _cmbTur.SelectedIndex = 0;
         _cmbTur.SelectedIndexChanged += (s, e) => TurDegisti();
@@ -70,10 +70,11 @@ public class PaketForm : Form
         ust.Controls.Add(Dugme("Ekle", 15, 75, (s, e) => Ekle()));
         ust.Controls.Add(Dugme("Güncelle", 125, 75, (s, e) => Guncelle()));
         ust.Controls.Add(Dugme("Pasife Al", 235, 75, (s, e) => PasifeAl()));
-        ust.Controls.Add(Dugme("Temizle", 345, 75, (s, e) => Temizle()));
+        ust.Controls.Add(Dugme("Aktife Al", 345, 75, (s, e) => AktifeAl()));
+        ust.Controls.Add(Dugme("Temizle", 455, 75, (s, e) => Temizle()));
 
         _chkSadeceAktif.Text = "Sadece aktif paketler";
-        _chkSadeceAktif.Location = new Point(480, 79);
+        _chkSadeceAktif.Location = new Point(590, 79);
         _chkSadeceAktif.AutoSize = true;
         _chkSadeceAktif.CheckedChanged += (s, e) => Listele();
         ust.Controls.Add(_chkSadeceAktif);
@@ -132,7 +133,7 @@ public class PaketForm : Form
     {
         return paket switch
         {
-            AylikPaket => "Aylık",
+            AylikPaket => "Süreli",
             SeansPaketi => "Seanslı",
             _ => "Bilinmiyor"
         };
@@ -264,7 +265,25 @@ public class PaketForm : Form
             Hata(FormYardimcisi.HataMesaji(ex));
         }
     }
+    private void AktifeAl()
+    {
+        var paket = SeciliPaket();
+        if (paket == null)
+        {
+            Hata("Önce listeden bir paket seçin.");
+            return;
+        }
 
+        try
+        {
+            _servis.AktifeAl(paket);
+            Listele();
+        }
+        catch (Exception ex)
+        {
+            Hata(FormYardimcisi.HataMesaji(ex));
+        }
+    }
     private void Temizle()
     {
         _txtAd.Clear();
