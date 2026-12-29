@@ -495,3 +495,137 @@ catch (Exception ex)
 {
     Console.WriteLine($"108) BAGLANTI HATASI: {ex.GetType().Name} - {ex.Message}");
 }
+
+
+Console.WriteLine("--- MySQL ile uygulama servisleri denemeleri ---");
+try
+{
+    var fabrikaD = MySqlBaglantiFabrikasi.AyarDosyasindan();
+
+    void DepoVerisiniTemizle()
+    {
+        using var baglantiD = fabrikaD.BaglantiAc();
+        foreach (string sqlD in new[]
+        {
+            "DELETE g FROM giris_kaydi g JOIN uyelik y ON g.uyelik_id = y.id JOIN uye u ON y.uye_id = u.id WHERE u.telefon LIKE '05990000%'",
+            "DELETE t FROM taksit t JOIN uyelik y ON t.uyelik_id = y.id JOIN uye u ON y.uye_id = u.id WHERE u.telefon LIKE '05990000%'",
+            "DELETE y FROM uyelik y JOIN uye u ON y.uye_id = u.id WHERE u.telefon LIKE '05990000%'",
+            "DELETE FROM uye WHERE telefon LIKE '05990000%'",
+            "DELETE FROM paket WHERE ad LIKE 'TESTM %'"
+        })
+        {
+            using var komutD = new MySqlConnector.MySqlCommand(sqlD, baglantiD);
+            komutD.ExecuteNonQuery();
+        }
+    }
+
+    DepoVerisiniTemizle();
+    try
+    {
+        var bugunD = new DateTime(2027, 1, 10);
+
+        var s1D = UygulamaServisleri.MySqlIle();
+        var uyeSatD = s1D.Uyeler.Ekle("Deneme", "Uyelik", "05990000011");
+        var paketD = s1D.Paketler.AylikPaketEkle("TESTM Uc Aylik", 3000m, 90);
+        s1D.Satislar.Sat(uyeSatD, paketD, 3, bugunD);
+        var uyelikD = s1D.Uyelikler.UyeninUyelikleri(uyeSatD).First();
+        Console.WriteLine($"118) Satis yapildi, uyelik sayisi: {s1D.Uyelikler.UyeninUyelikleri(uyeSatD).Count}, Id atandi: {uyelikD.Id > 0}");
+
+        // Uygulamanın kapatılıp yeniden açılmasını taklit eder: servisler baştan kurulur.
+        var s2D = UygulamaServisleri.MySqlIle();
+        var uye2D = s2D.Uyeler.Listele().First(u => u.Telefon == "05990000011");
+        var ozet2D = s2D.Satislar.Ozet(uye2D, bugunD)!;
+        Console.WriteLine($"119) Yeniden acildi: paket {ozet2D.PaketAdi}, kalan borc {ozet2D.KalanBorc:F2}");
+
+        var uyelik2D = s2D.Uyelikler.UyeninUyelikleri(uye2D).First();
+        s2D.Odemeler.Ode(uyelik2D, 1, 1000m, bugunD);
+        var s3D = UygulamaServisleri.MySqlIle();
+        var uye3D = s3D.Uyeler.Listele().First(u => u.Telefon == "05990000011");
+        Console.WriteLine($"120) 1. taksit odendi, yeniden acilista kalan borc: {s3D.Satislar.Ozet(uye3D, bugunD)!.KalanBorc:F2}");
+
+        var paket3D = s3D.Paketler.Listele().First(p => p.Ad == "TESTM Uc Aylik");
+        try
+        {
+            s3D.Satislar.Sat(uye3D, paket3D, 1, bugunD);
+            Console.WriteLine("121) HATA: aktif uyeligi olan uyeye ikinci satis yapildi");
+        }
+        catch (InvalidOperationException)
+        {
+            Console.WriteLine($"121) Aktif uyeligi olan uyeye ikinci satis: Reddedildi, uyelik sayisi: {s3D.Uyelikler.UyeninUyelikleri(uye3D).Count}");
+        }
+    }
+    finally
+    {
+        DepoVerisiniTemizle();
+    }
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"118) BAGLANTI HATASI: {ex.GetType().Name} - {ex.Message}");
+}
+
+
+Console.WriteLine("--- MySQL giris kaydi denemeleri ---");
+try
+{
+    var fabrikaG = MySqlBaglantiFabrikasi.AyarDosyasindan();
+
+    void GirisVerisiniTemizle()
+    {
+        using var baglantiG = fabrikaG.BaglantiAc();
+        foreach (string sqlG in new[]
+        {
+            "DELETE g FROM giris_kaydi g JOIN uyelik y ON g.uyelik_id = y.id JOIN uye u ON y.uye_id = u.id WHERE u.telefon LIKE '05990000%'",
+            "DELETE t FROM taksit t JOIN uyelik y ON t.uyelik_id = y.id JOIN uye u ON y.uye_id = u.id WHERE u.telefon LIKE '05990000%'",
+            "DELETE y FROM uyelik y JOIN uye u ON y.uye_id = u.id WHERE u.telefon LIKE '05990000%'",
+            "DELETE FROM uye WHERE telefon LIKE '05990000%'",
+            "DELETE FROM paket WHERE ad LIKE 'TESTM %'"
+        })
+        {
+            using var komutG = new MySqlConnector.MySqlCommand(sqlG, baglantiG);
+            komutG.ExecuteNonQuery();
+        }
+    }
+
+    GirisVerisiniTemizle();
+    try
+    {
+        var zamanG = new DateTime(2027, 1, 10, 10, 30, 0);
+
+        var sg1 = UygulamaServisleri.MySqlIle();
+        var seansUyeG = sg1.Uyeler.Ekle("Seans", "Deneme", "05990000012");
+        var seansPaketG = sg1.Paketler.SeansPaketiEkle("TESTM Seans Paketi", 800m, 10);
+        sg1.Satislar.Sat(seansUyeG, seansPaketG, 1, zamanG);
+        var kayitG = sg1.Girisler.GirisYap(seansUyeG, zamanG);
+        Console.WriteLine($"122) Giris yapildi, kayda Id atandi: {kayitG.Id > 0}");
+
+        // Uygulamanın yeniden açılmasını taklit eder.
+        var sg2 = UygulamaServisleri.MySqlIle();
+        var seansUye2G = sg2.Uyeler.Listele().First(u => u.Telefon == "05990000012");
+        var ozetG = sg2.Satislar.Ozet(seansUye2G, zamanG)!;
+        Console.WriteLine($"123) Yeniden acildi: kalan seans {ozetG.KalanSeans}");
+
+        var gunlukG = sg2.Girisler.GunlukGirisler(zamanG)
+                         .Where(k => k.Uyelik.Uye.Telefon == "05990000012").ToList();
+        Console.WriteLine($"124) Gunluk giris listesinde bu uyenin kaydi: {gunlukG.Count}");
+
+        var uyeliksizG = sg2.Uyeler.Ekle("Uyeliksiz", "Deneme", "05990000013");
+        try
+        {
+            sg2.Girisler.GirisYap(uyeliksizG, zamanG);
+            Console.WriteLine("125) HATA: uyeligi olmayan uye giris yapti");
+        }
+        catch (InvalidOperationException)
+        {
+            Console.WriteLine("125) Uyeligi olmayan uyenin girisi: Reddedildi");
+        }
+    }
+    finally
+    {
+        GirisVerisiniTemizle();
+    }
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"122) BAGLANTI HATASI: {ex.GetType().Name} - {ex.Message}");
+}
