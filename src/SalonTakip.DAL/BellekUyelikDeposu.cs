@@ -1,4 +1,4 @@
-﻿using SalonTakip.Entities;
+﻿ using SalonTakip.Entities;
 
 namespace SalonTakip.DAL;
 
@@ -10,6 +10,11 @@ public class BellekUyelikDeposu : IUyelikDeposu
     public void Ekle(Uyelik uyelik)
     {
         _liste.Add(uyelik);
+    }
+
+    // Bellekte nesne zaten güncel olduğu için yapılacak bir şey yok.
+    public void Guncelle(Uyelik uyelik)
+    {
     }
 
     public IReadOnlyList<Uyelik> UyeninUyelikleri(Uye uye)

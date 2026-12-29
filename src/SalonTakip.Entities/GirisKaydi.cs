@@ -1,8 +1,7 @@
-﻿namespace SalonTakip.Entities;
+﻿ namespace SalonTakip.Entities;
 
-public class GirisKaydi
+public class GirisKaydi : Varlik
 {
-    public int Id { get; private set; }
     public Uyelik Uyelik { get; }
     public DateTime GirisZamani { get; }
 

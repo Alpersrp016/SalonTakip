@@ -85,6 +85,7 @@ public class OdemeServisi
             throw new InvalidOperationException("Taksit tutarı tam ödenmelidir.");
 
         taksit.Ode(tarih);
+        _taksitDeposu.Guncelle(taksit);
     }
 
     public IReadOnlyList<Taksit> GecikmisTaksitler(DateTime bugun)

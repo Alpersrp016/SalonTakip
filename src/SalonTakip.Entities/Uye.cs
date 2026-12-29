@@ -1,8 +1,8 @@
 ﻿namespace SalonTakip.Entities;
 
-public class Uye
+public class Uye  : Varlik
 {
-    public int Id { get; private set; }
+   
     public string Ad { get; private set; }
     public string Soyad { get; private set; }
     public string Telefon { get; private set; }

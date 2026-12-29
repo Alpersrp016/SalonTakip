@@ -27,6 +27,7 @@ public class GirisServisi
             throw new InvalidOperationException("Geçerli üyelik veya giriş hakkı yok.");
 
         uyelik.SeansKullan(zaman);
+        _uyelikDeposu.Guncelle(uyelik);
 
         var kayit = new GirisKaydi(uyelik, zaman);
         _girisDeposu.Ekle(kayit);

@@ -1,8 +1,8 @@
 ﻿namespace SalonTakip.Entities;
 
-public abstract class Paket
+public abstract class Paket : Varlik
 {
-    public int Id { get; private set; }
+   
     public string Ad { get; private set; }
     public decimal Fiyat { get; private set; }
     public bool Aktif { get; private set; }

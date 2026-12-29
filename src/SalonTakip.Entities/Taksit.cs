@@ -1,8 +1,7 @@
 ﻿namespace SalonTakip.Entities;
 
-public class Taksit
+public class Taksit : Varlik
 {
-    public int Id { get; private set; }
     public int TaksitNo { get; }
     public decimal Tutar { get; }
     public DateTime VadeTarihi { get; }
