@@ -374,3 +374,40 @@ Console.WriteLine("100) Zaten aktif pakete Aktife Al: " + (paketAktif.Aktif ? "S
 
 try { servislerAktif.Paketler.AktifeAl(null!); Console.WriteLine("101) HATA: null paket kabul edildi"); }
 catch (ArgumentNullException) { Console.WriteLine("101) Null paket: Reddedildi"); }
+
+
+Console.WriteLine("--- Depo hazirligi denemeleri ---");
+var uyeId = new Uye("Id", "Deneme", "05550002001");
+uyeId.IdBelirle(7);
+string ikinciAtama = "HATA: kabul edildi";
+try { uyeId.IdBelirle(8); } catch (InvalidOperationException) { ikinciAtama = "Reddedildi"; }
+var uyeId2 = new Uye("Id", "Deneme2", "05550002002");
+string sifirId = "HATA: kabul edildi";
+try { uyeId2.IdBelirle(0); } catch (ArgumentOutOfRangeException) { sifirId = "Reddedildi"; }
+Console.WriteLine($"102) Id atandi: {uyeId.Id}, ikinci atama: {ikinciAtama}, sifir Id: {sifirId}");
+
+var seansPaketiId = new SeansPaketi("10 Seans", 1500m, 10);
+var tarihId = new DateTime(2026, 12, 10);
+var iptalliId = new Uyelik(uyeId, seansPaketiId, tarihId, 5, 3, true);
+Console.WriteLine($"103) Geri yuklenen iptalli uyelik: id {iptalliId.Id}, seans {iptalliId.KullanilanSeans}, iptal {iptalliId.Iptal}, giris yapabilir mi: {iptalliId.GirisYapabilirMi(tarihId)}");
+var devamId = new Uyelik(uyeId, seansPaketiId, tarihId, 6, 4, false);
+Console.WriteLine($"104) Geri yuklenen devam eden uyelik: id {devamId.Id}, seans {devamId.KullanilanSeans}, giris yapabilir mi: {devamId.GirisYapabilirMi(tarihId)}");
+string negatifSeans = "HATA: kabul edildi";
+try { _ = new Uyelik(uyeId, seansPaketiId, tarihId, 0, -1, false); } catch (ArgumentOutOfRangeException) { negatifSeans = "Reddedildi"; }
+Console.WriteLine($"105) Negatif kullanilan seans: {negatifSeans}");
+
+var izlenenUyelikler = new IzleyenUyelikDeposu();
+var izlenenTaksitler = new IzleyenTaksitDeposu();
+var uyeIzle = new Uye("Izle", "Kisi", "05550002003");
+var paketIzle = new AylikPaket("Aylik", 1200m, 30);
+var uyelikIzle = new Uyelik(uyeIzle, paketIzle, new DateTime(2026, 12, 1));
+izlenenUyelikler.Ekle(uyelikIzle);
+
+var odemeIzle = new OdemeServisi(izlenenUyelikler, izlenenTaksitler);
+odemeIzle.PlanOlustur(uyelikIzle, 2, new DateTime(2026, 12, 1));
+odemeIzle.Ode(uyelikIzle, 1, 600m, new DateTime(2026, 12, 2));
+Console.WriteLine($"106) Odeme sonrasi taksit Guncelle cagrisi: {izlenenTaksitler.GuncelleSayisi}");
+
+var girisIzle = new GirisServisi(izlenenUyelikler, new BellekGirisKaydiDeposu());
+girisIzle.GirisYap(uyeIzle, new DateTime(2026, 12, 10));
+Console.WriteLine($"107) Giris sonrasi uyelik Guncelle cagrisi: {izlenenUyelikler.GuncelleSayisi}, kullanilan seans: {uyelikIzle.KullanilanSeans}");
