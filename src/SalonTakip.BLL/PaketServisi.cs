@@ -67,7 +67,7 @@ public class PaketServisi
 
     private void AdKullaniliyorMu(string ad, Paket? haric)
     {
-        bool var = _depo.Listele().Any(p => !ReferenceEquals(p, haric)
+               bool var = _depo.Listele().Any(p => !p.AyniKayitMi(haric)
                                             && string.Equals(p.Ad, ad, StringComparison.OrdinalIgnoreCase));
         if (var)
             throw new InvalidOperationException("Bu adla kayıtlı başka bir paket var.");
