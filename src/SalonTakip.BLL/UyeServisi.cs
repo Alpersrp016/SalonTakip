@@ -63,6 +63,6 @@ public class UyeServisi
 
     private bool TelefonKullaniliyor(string telefon, Uye? haric)
     {
-        return _depo.Listele().Any(u => !ReferenceEquals(u, haric) && u.Telefon == telefon);
+                return _depo.Listele().Any(u => !u.AyniKayitMi(haric) && u.Telefon == telefon);
     }
 }

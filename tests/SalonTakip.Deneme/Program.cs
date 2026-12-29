@@ -411,3 +411,87 @@ Console.WriteLine($"106) Odeme sonrasi taksit Guncelle cagrisi: {izlenenTaksitle
 var girisIzle = new GirisServisi(izlenenUyelikler, new BellekGirisKaydiDeposu());
 girisIzle.GirisYap(uyeIzle, new DateTime(2026, 12, 10));
 Console.WriteLine($"107) Giris sonrasi uyelik Guncelle cagrisi: {izlenenUyelikler.GuncelleSayisi}, kullanilan seans: {uyelikIzle.KullanilanSeans}");
+
+
+Console.WriteLine("--- MySQL uye ve paket depolari denemeleri ---");
+try
+{
+    var fabrikaM = MySqlBaglantiFabrikasi.AyarDosyasindan();
+
+    void DenemeVerisiniTemizle()
+    {
+        using var baglantiT = fabrikaM.BaglantiAc();
+        foreach (string sqlT in new[]
+        {
+            "DELETE FROM uye WHERE telefon LIKE '05990000%'",
+            "DELETE FROM paket WHERE ad LIKE 'TESTM %'"
+        })
+        {
+            using var komutT = new MySqlConnector.MySqlCommand(sqlT, baglantiT);
+            komutT.ExecuteNonQuery();
+        }
+    }
+
+    DenemeVerisiniTemizle();
+    try
+    {
+        var uyeServM = new UyeServisi(new MySqlUyeDeposu(fabrikaM));
+        var paketServM = new PaketServisi(new MySqlPaketDeposu(fabrikaM));
+
+        var ekleneM = uyeServM.Ekle("Ryan", "O'Neil", "05990000001");
+        Console.WriteLine($"108) Uye eklendi: {ekleneM.AdSoyad}, Id atandi: {ekleneM.Id > 0}");
+
+        var bulunanM = uyeServM.Listele().First(u => u.Telefon == "05990000001");
+        Console.WriteLine($"109) Veritabanindan okunan: {bulunanM.AdSoyad}, ayni Id: {bulunanM.Id == ekleneM.Id}");
+
+        uyeServM.Guncelle(bulunanM, "Ryan", "ONeil", "05990000001");
+        var guncelUyeM = uyeServM.Listele().First(u => u.Id == ekleneM.Id);
+        Console.WriteLine($"110) Kendi telefonuyla guncelleme: Basarili, soyad: {guncelUyeM.Soyad}");
+
+        var ikinciUyeM = uyeServM.Ekle("Ikinci", "Kisi", "05990000002");
+        try { uyeServM.Guncelle(ikinciUyeM, "Ikinci", "Kisi", "05990000001"); Console.WriteLine("111) HATA: baska uyenin telefonu kabul edildi"); }
+        catch (InvalidOperationException) { Console.WriteLine("111) Baska uyenin telefonuyla guncelleme: Reddedildi"); }
+
+        uyeServM.PasifeAl(guncelUyeM);
+        bool pasifMiM = !uyeServM.Listele().First(u => u.Id == ekleneM.Id).Aktif;
+        uyeServM.AktifeAl(guncelUyeM);
+        bool aktifMiM = uyeServM.Listele().First(u => u.Id == ekleneM.Id).Aktif;
+        Console.WriteLine($"112) Veritabaninda pasif mi: {pasifMiM}, aktife alinca aktif mi: {aktifMiM}");
+
+        var aylikM = paketServM.AylikPaketEkle("TESTM Aylik", 1500m, 30);
+        var seansM = paketServM.SeansPaketiEkle("TESTM Seans", 1200m, 10);
+        var testPaketlerM = paketServM.Listele().Where(p => p.Ad.StartsWith("TESTM")).ToList();
+        string ozetM = string.Join(", ", testPaketlerM.Select(p => p switch
+        {
+            AylikPaket a => $"AylikPaket {a.SureGun} gun",
+            SeansPaketi s => $"SeansPaketi {s.SeansSayisi} seans",
+            _ => "?"
+        }));
+        Console.WriteLine($"113) {testPaketlerM.Count} paket, {ozetM}");
+
+        paketServM.Guncelle(aylikM, "TESTM Aylik", 2000m);
+        paketServM.PasifeAl(seansM);
+        var guncelPaketlerM = paketServM.Listele().Where(p => p.Ad.StartsWith("TESTM")).ToList();
+        Console.WriteLine($"114) Aylik fiyat: {guncelPaketlerM.First(p => p.Id == aylikM.Id).Fiyat:F2}, seans paketi aktif mi: {guncelPaketlerM.First(p => p.Id == seansM.Id).Aktif}");
+
+        try { paketServM.AylikPaketEkle("testm aylik", 500m, 10); Console.WriteLine("115) HATA: ayni adli paket kabul edildi"); }
+        catch (InvalidOperationException) { Console.WriteLine("115) Ayni adla ikinci paket: Reddedildi"); }
+
+        paketServM.AktifeAl(seansM);
+        bool seansAktifM = paketServM.Listele().First(p => p.Id == seansM.Id).Aktif;
+        Console.WriteLine($"116) Aktife alinca seans paketi aktif mi: {seansAktifM}");
+
+        // Uygulamayı yeniden açmayı taklit eder: yepyeni depo ve servisle okunur.
+        var yeniPaketServM = new PaketServisi(new MySqlPaketDeposu(fabrikaM));
+        int kalanM = yeniPaketServM.Listele().Count(p => p.Ad.StartsWith("TESTM"));
+        Console.WriteLine($"117) Yeni baglantiyla okunan test paketi sayisi: {kalanM}");
+    }
+    finally
+    {
+        DenemeVerisiniTemizle();
+    }
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"108) BAGLANTI HATASI: {ex.GetType().Name} - {ex.Message}");
+}
