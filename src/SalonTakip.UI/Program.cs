@@ -10,7 +10,20 @@ static class Program
         ApplicationConfiguration.Initialize();
 
         // Servisler uygulama açılırken bir kez kurulur, formlara parametre olarak verilir.
-        var servisler = new UygulamaServisleri();
+        // Veriler MySQL'de tutulur; bağlantı kurulamazsa uygulama anlaşılır bir mesajla kapanır.
+        UygulamaServisleri servisler;
+        try
+        {
+            servisler = UygulamaServisleri.MySqlIle();
+        }
+        catch (Exception)
+        {
+            MessageBox.Show(
+                "Veritabanına bağlanılamadı.\n\nİnternet ya da VPN bağlantınızı ve ayar dosyasını (appsettings.local.json) kontrol edip uygulamayı yeniden açın.",
+                "SalonTakip", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
         Application.Run(new AnaForm(servisler));
     }
 }
