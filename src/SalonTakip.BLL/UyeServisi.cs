@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using SalonTakip.DAL;
 using SalonTakip.Entities;
 
@@ -64,5 +66,43 @@ public class UyeServisi
     private bool TelefonKullaniliyor(string telefon, Uye? haric)
     {
                 return _depo.Listele().Any(u => !u.AyniKayitMi(haric) && u.Telefon == telefon);
+    }
+// Ad, soyad ve telefonda geçen yazıya göre üyeleri süzer. Boş arama tüm üyeleri verir.
+    // Büyük/küçük harf ve Türkçe karakter farkı sayılmaz; telefonun herhangi bir kısmı yeterlidir.
+        public IReadOnlyList<Uye> Ara(string? aranan, bool sadeceAktif = false)
+    {
+        return Suz(Listele(sadeceAktif), aranan);
+    }
+
+    // Verilen üye listesini aranan yazıya göre süzer (veritabanına gitmez). Boş arama listeyi aynen verir.
+    public static IReadOnlyList<Uye> Suz(IEnumerable<Uye> uyeler, string? aranan)
+    {
+        string aranacak = AramaMetni(aranan);
+        if (aranacak.Length == 0)
+            return uyeler.ToList();
+
+        return uyeler
+            .Where(u => AramaMetni($"{u.Ad} {u.Soyad} {u.Telefon}").Contains(aranacak))
+            .ToList();
+    }
+    // Arama için metni sadeleştirir: küçük harf, Türkçe karakterler (ç ğ ı ö ş ü) ASCII karşılığına,
+    // fazla boşluklar tek boşluğa.
+    private static string AramaMetni(string? metin)
+    {
+        if (string.IsNullOrWhiteSpace(metin))
+            return "";
+
+        // İ, I ve ı hepsi "i" olur; böylece "ILKER", "İLKER" ve "ilker" aynı şeydir.
+        string kucuk = metin.Replace('İ', 'i').Replace('I', 'i').Replace('ı', 'i').ToLowerInvariant();
+
+        var sade = new StringBuilder();
+        foreach (char harf in kucuk.Normalize(NormalizationForm.FormD))
+        {
+            // Ayrıştırılmış aksan işaretleri (ş = s + çengel gibi) atılır.
+            if (CharUnicodeInfo.GetUnicodeCategory(harf) != UnicodeCategory.NonSpacingMark)
+                sade.Append(harf);
+        }
+
+        return string.Join(' ', sade.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries));
     }
 }

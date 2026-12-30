@@ -15,6 +15,7 @@ public class UyeForm : Form
     private readonly ComboBox _cmbPaket = new();
     private readonly ComboBox _cmbTaksit = new();
     private readonly CheckBox _chkSadeceAktif = new();
+    private readonly TextBox _txtAra = new();
 
     // Paket seçim kutusunda "Ad - Fiyat" yazması için küçük bir sarmalayıcı.
     private class PaketSecenegi
@@ -56,7 +57,7 @@ public class UyeForm : Form
         _tablo.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         _tablo.SelectionChanged += (s, e) => SeciliUyeyiKutularaDoldur();
 
-        var ust = new Panel { Dock = DockStyle.Top, Height = 115 };
+        var ust = new Panel { Dock = DockStyle.Top, Height = 150 };
 
         ust.Controls.Add(Etiket("Ad", 15, 10));
         ust.Controls.Add(Etiket("Soyad", 200, 10));
@@ -96,6 +97,27 @@ public class UyeForm : Form
         _chkSadeceAktif.AutoSize = true;
         _chkSadeceAktif.CheckedChanged += (s, e) => Listele();
         ust.Controls.Add(_chkSadeceAktif);
+
+        // Arama satırı: Enter'a ya da Ara düğmesine basınca çalışır.
+        ust.Controls.Add(Etiket("Üye ara", 15, 119));
+        _txtAra.Location = new Point(85, 116);
+        _txtAra.Width = 300;
+        _txtAra.PlaceholderText = "Ad, soyad veya telefon";
+        _txtAra.KeyDown += (s, e) =>
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                Listele();
+            }
+        };
+        ust.Controls.Add(_txtAra);
+        ust.Controls.Add(Dugme("Ara", 395, 114, 80, (s, e) => Listele()));
+        ust.Controls.Add(Dugme("Aramayı Temizle", 485, 114, 130, (s, e) =>
+        {
+            _txtAra.Clear();
+            Listele();
+        }));
 
         // Fill olan tablo önce, üst panel sonra eklenir.
         Controls.Add(_tablo);
@@ -144,7 +166,7 @@ public class UyeForm : Form
 
     private void Listele()
     {
-        _uyeler = _servisler.Uyeler.Listele(_chkSadeceAktif.Checked).ToList();
+           _uyeler = _servisler.Uyeler.Ara(_txtAra.Text, _chkSadeceAktif.Checked).ToList();
 
         // Paket, kalan süre ve borç hesabı BLL'den (Ozet) gelir, ekran yalnızca gösterir.
         _tablo.DataSource = _uyeler
@@ -207,6 +229,7 @@ public class UyeForm : Form
         try
         {
             Uye uye = _servisler.Uyeler.Ekle(_txtAd.Text, _txtSoyad.Text, _txtTelefon.Text);
+            _txtAra.Clear();
 
             if (_cmbPaket.SelectedItem is PaketSecenegi secenek)
                 _servisler.Satislar.Sat(uye, secenek.Paket, SeciliTaksit(), DateTime.Today);
