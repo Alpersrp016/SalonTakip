@@ -676,3 +676,33 @@ Console.WriteLine("--- Uye arama denemeleri ---");
     Console.WriteLine($"137) pasif uye, sadece aktif aramada: {servisAraZ.Uyeler.Ara("demir", true).Count}, tumunde: {servisAraZ.Uyeler.Ara("demir").Count}");
     Console.WriteLine($"138) ad ve soyad birlikte: {TelefonlarAraZ(servisAraZ.Uyeler.Ara("ayse yil"))}, fazla bosluk: {TelefonlarAraZ(servisAraZ.Uyeler.Ara("  ayse    yil "))}");
 }
+
+
+Console.WriteLine("--- Kart okutma (telefonla bulma) denemeleri ---");
+{
+    var servisKrtZ = new UygulamaServisleri();
+    var tarihKrtZ = new DateTime(2027, 1, 10, 9, 30, 0);
+    var uyeKrtZ = servisKrtZ.Uyeler.Ekle("Kart", "Deneme", "05997776655");
+    var seansPaketKrtZ = servisKrtZ.Paketler.SeansPaketiEkle("Kart Seans Paketi", 900m, 3);
+    servisKrtZ.Satislar.Sat(uyeKrtZ, seansPaketKrtZ, 1, tarihKrtZ);
+
+    var bulunanKrtZ = servisKrtZ.Uyeler.TelefonlaBul("05997776655");
+    var bosluklKrtZ = servisKrtZ.Uyeler.TelefonlaBul("  05997776655 ");
+    Console.WriteLine($"139) Telefonla bulundu: {bulunanKrtZ?.Telefon}, bosluklu kodla: {bosluklKrtZ?.Telefon}");
+    Console.WriteLine($"140) Kayitsiz kod yok: {servisKrtZ.Uyeler.TelefonlaBul("00000000000") == null}, bos kod yok: {servisKrtZ.Uyeler.TelefonlaBul("") == null}, null kod yok: {servisKrtZ.Uyeler.TelefonlaBul(null) == null}");
+
+    servisKrtZ.Girisler.GirisYap(bulunanKrtZ!, tarihKrtZ);
+    var ozetKrtZ = servisKrtZ.Satislar.Ozet(bulunanKrtZ!, tarihKrtZ)!;
+    Console.WriteLine($"141) Kart okutuldu, kalan seans: {ozetKrtZ.KalanSeans}, bugunku giris: {servisKrtZ.Girisler.GunlukGirisler(tarihKrtZ).Count}");
+
+    servisKrtZ.Uyeler.PasifeAl(uyeKrtZ);
+    try
+    {
+        servisKrtZ.Girisler.GirisYap(uyeKrtZ, tarihKrtZ);
+        Console.WriteLine("142) HATA: pasif uye giris yapti");
+    }
+    catch (InvalidOperationException)
+    {
+        Console.WriteLine($"142) Pasif uyenin karti: Reddedildi, bugunku giris: {servisKrtZ.Girisler.GunlukGirisler(tarihKrtZ).Count}");
+    }
+}
