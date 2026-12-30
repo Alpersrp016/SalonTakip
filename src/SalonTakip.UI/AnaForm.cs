@@ -25,12 +25,16 @@ public class AnaForm : Form
         var odemelerMenusu = new ToolStripMenuItem("Ödemeler");
         odemelerMenusu.Click += (s, e) => OdemeleriAc();
 
+        var girisMenusu = new ToolStripMenuItem("Giriş");
+        girisMenusu.Click += (s, e) => GirisleriAc();
+
         var cikisMenusu = new ToolStripMenuItem("Çıkış");
         cikisMenusu.Click += (s, e) => Close();
 
         menu.Items.Add(uyelerMenusu);
         menu.Items.Add(paketlerMenusu);
         menu.Items.Add(odemelerMenusu);
+        menu.Items.Add(girisMenusu);
         menu.Items.Add(cikisMenusu);
 
         var karsilama = new Label
@@ -62,6 +66,12 @@ public class AnaForm : Form
     private void OdemeleriAc()
     {
         using var form = new OdemeForm(_servisler);
+        form.ShowDialog(this);
+    }
+
+    private void GirisleriAc()
+    {
+        using var form = new GirisForm(_servisler);
         form.ShowDialog(this);
     }
 }

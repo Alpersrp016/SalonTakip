@@ -73,6 +73,15 @@ public class UyeServisi
     {
         return Suz(Listele(sadeceAktif), aranan);
     }
+// Okutulan kart kodunu (şimdilik telefon numarası) üyeyle eşleştirir. Bulunamazsa null.
+    public Uye? TelefonlaBul(string? telefon)
+    {
+        if (string.IsNullOrWhiteSpace(telefon))
+            return null;
+
+        string aranan = telefon.Trim();
+        return _depo.Listele().FirstOrDefault(u => u.Telefon == aranan);
+    }
 
     // Verilen üye listesini aranan yazıya göre süzer (veritabanına gitmez). Boş arama listeyi aynen verir.
     public static IReadOnlyList<Uye> Suz(IEnumerable<Uye> uyeler, string? aranan)
