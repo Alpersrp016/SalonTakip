@@ -629,3 +629,26 @@ catch (Exception ex)
 {
     Console.WriteLine($"122) BAGLANTI HATASI: {ex.GetType().Name} - {ex.Message}");
 }
+
+
+Console.WriteLine("--- Odemeler ekrani icin servis denemeleri ---");
+{
+    var servisOdmZ = new UygulamaServisleri();
+    var tarihOdmZ = new DateTime(2027, 1, 10);
+    var uyeOdmZ = servisOdmZ.Uyeler.Ekle("Gecikme", "Deneme", "05998887766");
+    var paketOdmZ = servisOdmZ.Paketler.AylikPaketEkle("Gecikme Paketi", 3000m, 90);
+    var uyelikOdmZ = servisOdmZ.Satislar.Sat(uyeOdmZ, paketOdmZ, 3, tarihOdmZ);
+
+    var taksitlerOdmZ = servisOdmZ.Odemeler.Taksitler(uyelikOdmZ);
+    Console.WriteLine($"126) Taksitler: {string.Join(",", taksitlerOdmZ.Select(t => t.TaksitNo))}, ilk tutar {taksitlerOdmZ[0].Tutar:F2}");
+
+    var kontrolTarihiOdmZ = new DateTime(2027, 2, 20);
+    var gecikenlerOdmZ = servisOdmZ.Odemeler.GecikmisTaksitBilgileri(kontrolTarihiOdmZ);
+    Console.WriteLine($"127) Gecikmis: {gecikenlerOdmZ.Count} taksit, en cok geciken no {gecikenlerOdmZ[0].TaksitNo} ({gecikenlerOdmZ[0].GecikmeGunu} gun), sonraki {gecikenlerOdmZ[1].GecikmeGunu} gun");
+
+    servisOdmZ.Odemeler.Ode(uyelikOdmZ, 1, 1000m, kontrolTarihiOdmZ);
+    var kalanGecikenOdmZ = servisOdmZ.Odemeler.GecikmisTaksitBilgileri(kontrolTarihiOdmZ);
+    Console.WriteLine($"128) 1. taksit odendi, gecikmis sayisi: {kalanGecikenOdmZ.Count}");
+
+    Console.WriteLine($"129) Gecikmis bilgisi: {kalanGecikenOdmZ[0].UyeAdSoyad}, {kalanGecikenOdmZ[0].PaketAdi}, taksit {kalanGecikenOdmZ[0].TaksitNo}");
+}

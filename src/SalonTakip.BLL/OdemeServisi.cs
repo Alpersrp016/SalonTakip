@@ -92,4 +92,31 @@ public class OdemeServisi
     {
         return _taksitDeposu.Listele().Where(t => t.GeciktiMi(bugun)).ToList();
     }
+
+// Bir üyeliğin taksitlerini taksit numarasına göre sıralı verir (ekranda göstermek için).
+    public IReadOnlyList<Taksit> Taksitler(Uyelik uyelik)
+    {
+        if (uyelik == null)
+            throw new ArgumentNullException(nameof(uyelik), "Üyelik zorunludur.");
+
+        return _taksitDeposu.UyeliginTaksitleri(uyelik).OrderBy(t => t.TaksitNo).ToList();
+    }
+
+    // Gecikmiş taksitleri kime ait olduklarıyla birlikte verir; en çok geciken başta.
+    public IReadOnlyList<GecikmisTaksitBilgisi> GecikmisTaksitBilgileri(DateTime bugun)
+    {
+        var liste = new List<GecikmisTaksitBilgisi>();
+
+        foreach (Uyelik uyelik in _uyelikDeposu.Listele())
+        {
+            foreach (Taksit taksit in _taksitDeposu.UyeliginTaksitleri(uyelik).Where(t => t.GeciktiMi(bugun)))
+            {
+                int gecikmeGunu = (bugun.Date - taksit.VadeTarihi).Days;
+                liste.Add(new GecikmisTaksitBilgisi(
+                    uyelik.Uye.AdSoyad, uyelik.Paket.Ad, taksit.TaksitNo, taksit.Tutar, taksit.VadeTarihi, gecikmeGunu));
+            }
+        }
+
+        return liste.OrderByDescending(b => b.GecikmeGunu).ToList();
+    }
 }
