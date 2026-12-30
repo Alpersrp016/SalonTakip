@@ -1,4 +1,4 @@
-using SalonTakip.BLL;
+ using SalonTakip.BLL;
 using SalonTakip.Entities;
 
 namespace SalonTakip.UI;
@@ -6,9 +6,11 @@ namespace SalonTakip.UI;
 public class OdemeForm : Form
 {
     private readonly UygulamaServisleri _servisler;
+    private List<Uye> _tumUyeler = new();
     private List<Uye> _uyeler = new();
     private List<(Uyelik Uyelik, Taksit Taksit)> _satirlar = new();
 
+    private readonly TextBox _txtAra = new();
     private readonly ComboBox _cmbUye = new();
     private readonly Label _lblBorc = new();
     private readonly DataGridView _tabloTaksit = TabloOlustur();
@@ -31,20 +33,27 @@ public class OdemeForm : Form
 
     private void ArayuzuKur()
     {
-        // Taksitler sekmesi: üstte üye seçimi ve borç, altta taksit tablosu.
+        // Taksitler sekmesi: üstte üye arama ve seçimi, borç; altta taksit tablosu.
         var sekmeTaksit = new TabPage("Taksitler");
         var ustTaksit = new Panel { Dock = DockStyle.Top, Height = 100 };
 
-        ustTaksit.Controls.Add(Etiket("Üye", 15, 10));
+        ustTaksit.Controls.Add(Etiket("Üye ara", 15, 10));
+        ustTaksit.Controls.Add(Etiket("Üye", 250, 10));
 
-        _cmbUye.Location = new Point(15, 32);
+        _txtAra.Location = new Point(15, 32);
+        _txtAra.Width = 220;
+        _txtAra.PlaceholderText = "Ad, soyad veya telefon";
+        _txtAra.TextChanged += (s, e) => ListeyiSuz();
+        ustTaksit.Controls.Add(_txtAra);
+
+        _cmbUye.Location = new Point(250, 32);
         _cmbUye.Width = 320;
         _cmbUye.DropDownStyle = ComboBoxStyle.DropDownList;
         _cmbUye.SelectedIndexChanged += (s, e) => TaksitleriYukle();
         ustTaksit.Controls.Add(_cmbUye);
 
         _lblBorc.Text = "Üye seçin.";
-        _lblBorc.Location = new Point(360, 36);
+        _lblBorc.Location = new Point(600, 36);
         _lblBorc.AutoSize = true;
         _lblBorc.Font = new Font("Segoe UI", 10, FontStyle.Bold);
         ustTaksit.Controls.Add(_lblBorc);
@@ -141,14 +150,31 @@ public class OdemeForm : Form
     {
         try
         {
-            _uyeler = _servisler.Uyeler.Listele().ToList();
-            foreach (var uye in _uyeler)
-                _cmbUye.Items.Add($"{uye.AdSoyad} - {uye.Telefon}" + (uye.Aktif ? "" : " (Pasif)"));
+            _tumUyeler = _servisler.Uyeler.Listele().ToList();
+            ListeyiSuz();
         }
         catch (Exception ex)
         {
             Hata(FormYardimcisi.HataMesaji(ex));
         }
+    }
+
+    // Arama kutusundaki yazıya uyan üyeleri listeye yükler. Tek sonuç kalırsa otomatik seçilir.
+    private void ListeyiSuz()
+    {
+        _uyeler = UyeServisi.Suz(_tumUyeler, _txtAra.Text).ToList();
+
+        _cmbUye.Items.Clear();
+        foreach (var uye in _uyeler)
+            _cmbUye.Items.Add($"{uye.AdSoyad} - {uye.Telefon}" + (uye.Aktif ? "" : " (Pasif)"));
+
+        // Liste değişince önceki üyenin taksitleri ekranda kalmasın (yanlış üyeye ödeme alınmasın).
+        _satirlar = new List<(Uyelik Uyelik, Taksit Taksit)>();
+        _tabloTaksit.DataSource = null;
+        _lblBorc.Text = "Üye seçin.";
+
+        if (_uyeler.Count == 1)
+            _cmbUye.SelectedIndex = 0; // seçim taksitleri yükler
     }
 
     // Seçilen üyenin tüm üyeliklerinin taksitlerini tek tabloda gösterir.

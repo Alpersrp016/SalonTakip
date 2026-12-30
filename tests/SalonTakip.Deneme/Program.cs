@@ -652,3 +652,27 @@ Console.WriteLine("--- Odemeler ekrani icin servis denemeleri ---");
 
     Console.WriteLine($"129) Gecikmis bilgisi: {kalanGecikenOdmZ[0].UyeAdSoyad}, {kalanGecikenOdmZ[0].PaketAdi}, taksit {kalanGecikenOdmZ[0].TaksitNo}");
 }
+
+
+Console.WriteLine("--- Uye arama denemeleri ---");
+{
+    var servisAraZ = new UygulamaServisleri();
+    servisAraZ.Uyeler.Ekle("Ayşe", "Yılmaz", "05550000001");
+    var mehmetAraZ = servisAraZ.Uyeler.Ekle("Mehmet", "Demir", "05550000002");
+    servisAraZ.Uyeler.Ekle("Zeynep", "Kaya", "05550000003");
+    servisAraZ.Uyeler.Ekle("Çağrı", "Öztürk", "05551234567");
+    servisAraZ.Uyeler.Ekle("İlker", "Şahin", "05559998877");
+    servisAraZ.Uyeler.PasifeAl(mehmetAraZ);
+
+    string TelefonlarAraZ(IEnumerable<Uye> liste) => string.Join(",", liste.Select(u => u.Telefon));
+
+    Console.WriteLine($"130) yilmaz: {TelefonlarAraZ(servisAraZ.Uyeler.Ara("yilmaz"))}");
+    Console.WriteLine($"131) AYSE: {TelefonlarAraZ(servisAraZ.Uyeler.Ara("AYSE"))}");
+    Console.WriteLine($"132) cagri: {TelefonlarAraZ(servisAraZ.Uyeler.Ara("cagri"))}, OZTURK: {TelefonlarAraZ(servisAraZ.Uyeler.Ara("OZTURK"))}");
+    Console.WriteLine($"133) ILKER: {TelefonlarAraZ(servisAraZ.Uyeler.Ara("ILKER"))} | noktali buyuk: {TelefonlarAraZ(servisAraZ.Uyeler.Ara("İLKER"))} | sahin: {TelefonlarAraZ(servisAraZ.Uyeler.Ara("sahin"))}");
+    Console.WriteLine($"134) 1234: {TelefonlarAraZ(servisAraZ.Uyeler.Ara("1234"))}, 0555: {servisAraZ.Uyeler.Ara("0555").Count} kisi");
+    Console.WriteLine($"135) bos: {servisAraZ.Uyeler.Ara("").Count}, bosluk: {servisAraZ.Uyeler.Ara("   ").Count}, null: {servisAraZ.Uyeler.Ara(null).Count}");
+    Console.WriteLine($"136) eslesme yok: {servisAraZ.Uyeler.Ara("xyz").Count}");
+    Console.WriteLine($"137) pasif uye, sadece aktif aramada: {servisAraZ.Uyeler.Ara("demir", true).Count}, tumunde: {servisAraZ.Uyeler.Ara("demir").Count}");
+    Console.WriteLine($"138) ad ve soyad birlikte: {TelefonlarAraZ(servisAraZ.Uyeler.Ara("ayse yil"))}, fazla bosluk: {TelefonlarAraZ(servisAraZ.Uyeler.Ara("  ayse    yil "))}");
+}
