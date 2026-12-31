@@ -4,6 +4,17 @@ Spor Salonu Üyelik ve Ödeme Takip Sistemi. IYZ2209 Nesne Yönelimli Programlam
 
 Windows Forms masaüstü uygulaması; üyeleri, paketleri, taksitli ödemeleri ve salon girişlerini takip eder, verileri MySQL'de saklar.
 
+## Proje bilgileri
+
+| | |
+|---|---|
+| Ders | IYZ2209 Nesne Yönelimli Programlama, Bursa Uludağ Üniversitesi |
+| Öğretim üyesi | Dr. İsmail Burak Yavru |
+| Grup | G04 (bireysel proje) |
+| Üye | Alper Sarp ([@Alpersrp016](https://github.com/Alpersrp016)) |
+| Proje panosu | [SalonTakip Pano](https://github.com/users/Alpersrp016/projects/1) |
+| Sürüm | `v1.0-final` |
+
 ## Özellikler
 
 - **Üyeler:** ekleme, güncelleme, pasife alma ve aktife alma, ad-soyad-telefonla arama
@@ -30,13 +41,15 @@ Windows Forms masaüstü uygulaması; üyeleri, paketleri, taksitli ödemeleri v
 | `src/SalonTakip.UI` | Windows Forms ekranları |
 | `tests/SalonTakip.Deneme` | Numaralı konsol senaryoları |
 | `database` | Kurulum ve örnek veri betikleri |
-| `docs` | Kapsam, sınıf diyagramı ve veri modeli |
+| `docs` | Kapsam, sınıf diyagramı, veri modeli, proje raporu ve bireysel katkı özeti |
 
 ## Gereksinimler
 
 - Windows 10 ya da 11
-- .NET 10 SDK
-- MySQL 8.0 (okul sunucusu ya da kendi sunucunuz)
+- .NET 10 SDK (geliştirmede 10.0.401 kullanıldı)
+- MySQL 8.0 (geliştirmede 8.0.46 kullanıldı; okul sunucusu ya da kendi sunucunuz)
+
+**Bağımlılıklar:** [MySqlConnector](https://www.nuget.org/packages/MySqlConnector) 3.1.0 (NuGet paketi, `dotnet build` sırasında otomatik indirilir). Başka dış kütüphane yoktur.
 
 ## Kurulum
 
@@ -99,6 +112,8 @@ Ana pencerede dört menü vardır: **Üyeler**, **Paketler**, **Ödemeler**, **G
 - [Proje kapsamı](docs/kapsam.md)
 - [Sınıf diyagramı](docs/sinif-diyagrami.md)
 - [Veri modeli](docs/veri-modeli.md)
+- [Proje raporu](docs/Proje_Raporu.pdf)
+- [Bireysel katkı özeti](docs/bireysel-katki.md)
 - [Proje panosu](https://github.com/users/Alpersrp016/projects/1)
 
 ## Örnek veri ve güvenlik
