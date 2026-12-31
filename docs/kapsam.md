@@ -1,108 +1,82 @@
-\# Proje Kapsamı
+# Proje Kapsamı
 
+**Proje:** Spor Salonu Üyelik ve Ödeme Takip Sistemi (SalonTakip)
 
+**Ders:**  Nesne Yönelimli Programlama, bireysel proje (Grup G04)
 
-\*\*Proje:\*\* Spor Salonu Üyelik ve Ödeme Takip Sistemi (SalonTakip)
+**Teknoloji:** C#, Windows Forms, .NET 10, MySQL 8.0
 
-\*\*Ders:\*\*  Nesne Yönelimli Programlama, bireysel proje (Grup G04)
-
-\*\*Teknoloji:\*\* C#, Windows Forms, .NET 10, MySQL 8.0
-
-
-
-\## Amaç
-
-
+## Amaç
 
 Küçük ve orta ölçekli bir spor salonunun üyelerini, paketlerini, taksitli ödemelerini ve salon girişlerini tek bir masaüstü uygulamasında takip etmek. Veriler MySQL'de saklanır, uygulama kapatılıp açıldığında kaybolmaz.
 
+## Kapsam içinde
 
+**Üyeler**
 
-\## Kapsam içinde
+- Üye ekleme, bilgi güncelleme, pasife alma ve yeniden aktife alma
 
+- Ad, soyad veya telefonla arama (Türkçe karakter ve büyük/küçük harf duyarsız)
 
+**Paketler**
 
-\*\*Üyeler\*\*
+- Aylık paket (süre gün olarak) ve seans paketi (giriş hakkı sayısı olarak)
 
-\- Üye ekleme, bilgi güncelleme, pasife alma ve yeniden aktife alma
+- Paket ekleme, ad ve fiyat güncelleme, pasife alma ve aktife alma
 
-\- Ad, soyad veya telefonla arama (Türkçe karakter ve büyük/küçük harf duyarsız)
+**Üyelik satışı ve ödeme**
 
+- Üyeye paket satışı ve taksit planı oluşturma (1 ile 12 taksit)
 
+- Düzenli müşteriye indirim
 
-\*\*Paketler\*\*
+- Taksit ödeme, kalan borç hesabı
 
-\- Aylık paket (süre gün olarak) ve seans paketi (giriş hakkı sayısı olarak)
+- Gecikmiş taksitlerin listesi
 
-\- Paket ekleme, ad ve fiyat güncelleme, pasife alma ve aktife alma
+**Salon girişi**
 
+- Kart okutma ile giriş (kart okuyucu klavye gibi kod yazıp Enter'a basar; projede kart kodu üyenin telefon numarasıdır)
 
+- Kartı olmayan üye için arama ile giriş
 
-\*\*Üyelik satışı ve ödeme\*\*
+- Geçerli üyeliği olmayan ya da pasif üyenin girişinin reddedilmesi
 
-\- Üyeye paket satışı ve taksit planı oluşturma (1 ile 12 taksit)
+- Seanslı pakette her girişte seansın düşmesi
 
-\- Düzenli müşteriye indirim
+- Bugünkü girişlerin listesi
 
-\- Taksit ödeme, kalan borç hesabı
+- Önümüzdeki 7 gün içinde bitecek üyeliklerin listesi
 
-\- Gecikmiş taksitlerin listesi
+**Veri ve mimari**
 
+- Dört katman: Entities, DAL, BLL, UI (ayrı projeler)
 
+- MySQL'de kalıcı saklama, parametreli SQL
 
-\*\*Salon girişi\*\*
+- Bağlantı bilgileri yapılandırma dosyasından okunur, kaynak koda yazılmaz
 
-\- Kart okutma ile giriş (kart okuyucu klavye gibi kod yazıp Enter'a basar; projede kart kodu üyenin telefon numarasıdır)
+## Kapsam dışında
 
-\- Kartı olmayan üye için arama ile giriş
+- Gerçek kart okuyucu donanımı ile entegrasyon (kart okuma klavye girişiyle simüle edilir)
 
-\- Geçerli üyeliği olmayan ya da pasif üyenin girişinin reddedilmesi
+- Kullanıcı girişi, rol ve yetkilendirme
 
-\- Seanslı pakette her girişte seansın düşmesi
+- Çevrimiçi ödeme, kredi kartı ya da banka entegrasyonu
 
-\- Bugünkü girişlerin listesi
+- SMS ve e-posta bildirimi
 
-\- Önümüzdeki 7 gün içinde bitecek üyeliklerin listesi
+- Yazdırma, dışa aktarma ve ayrıntılı raporlama
 
+- Birden fazla şube ya da çok kullanıcılı eşzamanlı kullanım
 
+- Giriş işleminin tek bir veritabanı işlemi (transaction) içinde yapılması (bilinen eksik)
 
-\*\*Veri ve mimari\*\*
+## Varsayımlar
 
-\- Dört katman: Entities, DAL, BLL, UI (ayrı projeler)
+- Uygulama tek bilgisayarda, tek kullanıcı tarafından kullanılır.
 
-\- MySQL'de kalıcı saklama, parametreli SQL
+- Veritabanına okul ağı üzerinden erişilir (okul dışından VPN gerekir).
 
-\- Bağlantı bilgileri yapılandırma dosyasından okunur, kaynak koda yazılmaz
-
-
-
-\## Kapsam dışında
-
-
-
-\- Gerçek kart okuyucu donanımı ile entegrasyon (kart okuma klavye girişiyle simüle edilir)
-
-\- Kullanıcı girişi, rol ve yetkilendirme
-
-\- Çevrimiçi ödeme, kredi kartı ya da banka entegrasyonu
-
-\- SMS ve e-posta bildirimi
-
-\- Yazdırma, dışa aktarma ve ayrıntılı raporlama
-
-\- Birden fazla şube ya da çok kullanıcılı eşzamanlı kullanım
-
-\- Giriş işleminin tek bir veritabanı işlemi (transaction) içinde yapılması (bilinen eksik)
-
-
-
-\## Varsayımlar
-
-
-
-\- Uygulama tek bilgisayarda, tek kullanıcı tarafından kullanılır.
-
-\- Veritabanına okul ağı üzerinden erişilir (okul dışından VPN gerekir).
-
-\- Örnek veriler tamamen kurgusaldır, gerçek kişi bilgisi içermez.
+- Örnek veriler tamamen kurgusaldır, gerçek kişi bilgisi içermez.
 
