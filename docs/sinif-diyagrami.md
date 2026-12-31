@@ -229,12 +229,24 @@ classDiagram
         +MySqlIle()$ UygulamaServisleri
     }
 
-    <<interface>> IUyeDeposu
-    <<interface>> IPaketDeposu
-    <<interface>> IUyelikDeposu
-    <<interface>> ITaksitDeposu
-    <<interface>> IGirisKaydiDeposu
-    <<interface>> IIndirimStratejisi
+        class IUyeDeposu {
+        <<interface>>
+    }
+    class IPaketDeposu {
+        <<interface>>
+    }
+    class IUyelikDeposu {
+        <<interface>>
+    }
+    class ITaksitDeposu {
+        <<interface>>
+    }
+    class IGirisKaydiDeposu {
+        <<interface>>
+    }
+    class IIndirimStratejisi {
+        <<interface>>
+    }
 
     UyeServisi ..> IUyeDeposu
     PaketServisi ..> IPaketDeposu
