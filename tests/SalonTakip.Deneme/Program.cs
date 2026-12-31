@@ -423,6 +423,9 @@ try
         using var baglantiT = fabrikaM.BaglantiAc();
         foreach (string sqlT in new[]
         {
+           "DELETE g FROM giris_kaydi g JOIN uyelik y ON g.uyelik_id = y.id JOIN uye u ON y.uye_id = u.id WHERE u.telefon LIKE '05990000%'",
+            "DELETE t FROM taksit t JOIN uyelik y ON t.uyelik_id = y.id JOIN uye u ON y.uye_id = u.id WHERE u.telefon LIKE '05990000%'",
+            "DELETE y FROM uyelik y JOIN uye u ON y.uye_id = u.id WHERE u.telefon LIKE '05990000%'",
             "DELETE FROM uye WHERE telefon LIKE '05990000%'",
             "DELETE FROM paket WHERE ad LIKE 'TESTM %'"
         })
