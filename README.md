@@ -100,7 +100,7 @@ Her senaryo numaralı bir satır yazar; bir kural bozulursa satır `HATA:` ile b
 
 ## Kullanım özeti
 
-Ana pencerede dört menü vardır: **Üyeler**, **Paketler**, **Ödemeler**, **Giriş**.
+Ana pencerenin solundaki menü panelinde dört buton vardır (altta Çıkış): **Üyeler**, **Paketler**, **Ödemeler**, **Giriş**.
 
 - **Üyeler:** Yeni üyeyi ekleyin (paket seçiliyse üyelik de satılır). Listeden üyeyi seçip güncelleyebilir, pasife ya da aktife alabilir, yeni üyelik satabilirsiniz. Arama kutusu ad, soyad ve telefona bakar.
 - **Paketler:** Aylık ve seans paketlerini ekleyin, fiyatını güncelleyin, pasife alın.
