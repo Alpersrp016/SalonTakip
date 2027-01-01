@@ -6,7 +6,7 @@ Windows Forms masaüstü uygulaması; üyeleri, paketleri, taksitli ödemeleri v
 
 ## Proje bilgileri
 
-| | |
+| Bilgi | Değer |
 |---|---|
 | Ders | IYZ2209 Nesne Yönelimli Programlama, Bursa Uludağ Üniversitesi |
 | Öğretim üyesi | Dr. İsmail Burak Yavru |
@@ -14,6 +14,7 @@ Windows Forms masaüstü uygulaması; üyeleri, paketleri, taksitli ödemeleri v
 | Üye | Alper Sarp ([@Alpersrp016](https://github.com/Alpersrp016)) |
 | Proje panosu | [SalonTakip Pano](https://github.com/users/Alpersrp016/projects/1) |
 | Sürüm | `v1.0-final` |
+| Tanıtım videosu | [docs/Proje_Tanitim.mp4](docs/Proje_Tanitim.mp4) (yaklaşık 90 saniye) |
 
 ## Özellikler
 
@@ -41,7 +42,7 @@ Windows Forms masaüstü uygulaması; üyeleri, paketleri, taksitli ödemeleri v
 | `src/SalonTakip.UI` | Windows Forms ekranları |
 | `tests/SalonTakip.Deneme` | Numaralı konsol senaryoları |
 | `database` | Kurulum ve örnek veri betikleri |
-| `docs` | Kapsam, sınıf diyagramı, veri modeli, proje raporu ve bireysel katkı özeti |
+| `docs` | Kapsam, sınıf diyagramı, veri modeli, proje raporu, tanıtım videosu ve bireysel katkı özeti |
 
 ## Gereksinimler
 
@@ -113,6 +114,7 @@ Ana pencerenin solundaki menü panelinde dört buton vardır (altta Çıkış): 
 - [Sınıf diyagramı](docs/sinif-diyagrami.md)
 - [Veri modeli](docs/veri-modeli.md)
 - [Proje raporu](docs/Proje_Raporu.pdf)
+- [Tanıtım videosu](docs/Proje_Tanitim.mp4)
 - [Bireysel katkı özeti](docs/bireysel-katki.md)
 - [Proje panosu](https://github.com/users/Alpersrp016/projects/1)
 
