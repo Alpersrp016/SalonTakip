@@ -40,17 +40,20 @@ Proje tek kişi tarafından yapıldı; tasarım, kodlama, veritabanı, test, dok
 | README | #53 | #54 |
 | Konsol senaryosu 108 temizlik hatası | #55 | #56 |
 | Proje raporu, bireysel katkı özeti, README tamamlama | #57 | #58 |
+| Ana ekran sol menü paneli | #59 | #60 |
+| Rapor ekran görüntülerinin yenilenmesi | #61 | #62 |
+| Tanıtım videosu, README ve katkı özeti güncellemesi | #63 | #64 |
 
 ## Yazdığım bölümler
 
 - Tüm kaynak kod: Entities, DAL, BLL, UI katmanları ve konsol deneme projesi
 - `database/` betikleri ve `docs/` altındaki dokümanlar
-- README.md ve `docs/Proje_Raporu.pdf`
+- README.md, `docs/Proje_Raporu.pdf` ve `docs/Proje_Tanitim.mp4`
 
 ## Yaptığım kontroller
 
 - Her pull request öncesi derleme ve konsol senaryoları (1 - 142) çalıştırıldı; son çalıştırmada hata yok.
-- Ekranlar MySQL bağlıyken elle denendi (ekle, ara, sat, öde, gecikme, giriş, uygulamayı kapatıp açınca kalıcılık).
+- Ekranlar MySQL bağlıyken elle denendi.
 - Depoda parola, sunucu adresi ve kişisel veri olmadığı teslim öncesi tarandı.
 
 ## Yapay zekâ kullanımı
